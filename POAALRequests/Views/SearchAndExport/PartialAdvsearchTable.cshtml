@@ -1,0 +1,74 @@
+﻿@using System.Web.Optimization;
+@using POAALRequests.Models;
+@{
+    ViewBag.Title = "Home";
+}
+<style>
+    th {
+        text-align: center;
+    }
+
+    .centertd {
+        text-align: center;
+    }
+
+</style>
+
+
+<div id="lstMyTask">  
+    <div>
+        <table id="tblAllTask" class="tblApproval display no-footer" cellspacing="0" border="1" style="width: 100%;" role="grid">
+            <thead>
+                <tr>
+                    <th hidden>Request No</th>
+                    <th>Request No</th>
+                    <th>Requester Name</th>
+                    <th>Authority Holder Name</th>
+
+                    <th>Status</th>
+                    <th>Subject Matter</th>
+                    <th>Designation</th>
+                    <th>Created Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @if (ViewBag._TaskAll != null)
+                {
+                    foreach (RequestDetails requestDetails in ViewBag._TaskAll)
+                    {
+                        <tr>
+                            <td hidden>@requestDetails.RequestId</td>
+                            <td>@requestDetails.RequestId @*</a>*@ </td>
+                            <td style="text-align: left;">@requestDetails.Name</td>
+                            <td style="text-align: left;">@requestDetails.BEHALF_REQUESTER_NAME</td>
+                            <td style="text-align: left;">@requestDetails.STATUS_NAME</td>
+                            <td>@requestDetails.SubjectMatter</td>
+                            <td style="text-align: left;">@requestDetails.Designation</td>
+                            <td style="text-align: left;">@requestDetails.CreatedDate</td>
+
+                            <td>
+                                 <a href="@Url.Action("CreateRequest","Home",new { RequestId=requestDetails.RequestId,ActionBy=requestDetails.ActionBy})" class="btn btn-sm grid-btn btn-view" data-toggle="tooltip" title="View"><i class="fa fa-eye"></i> </a>                              
+                            </td>
+                        </tr>
+                    }
+                 }
+            </tbody>
+        </table>
+        <br />
+    </div>
+
+</div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $("#tblAllTask").dataTable({
+            "aaSorting": [[0, 'desc']], // Sorting by the first column in descending order
+            "autoWidth": false,         // Disable automatic column width calculation
+            "columnDefs": [
+                { "targets": "_all", "className": "dt-left" } // Align all columns' text to the left
+            ]
+        });
+    });
+</script>

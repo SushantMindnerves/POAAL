@@ -1,0 +1,113 @@
+﻿@using System.Web.Optimization;
+@using POAALRequests.Models;
+@model  RequestDetails
+@{
+    UserInfo _userInfo = (UserInfo)HttpContext.Current.Session["__UserInfo"];
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authority Letter</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 11px;
+            line-height: 1.5;
+            margin: 0;
+            padding: 20px;
+            background-color: #f7f7f7; /* Optional: Light background for contrast */
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 40px;
+            margin: auto;
+            max-width: 800px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            line-height: 1.5;
+        }
+
+        h1, h2 {
+            font-family: "Times New Roman", Times, serif;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 18px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        p, ul, li {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 11px;
+            text-align: justify;
+            margin-bottom: 15px;
+        }
+
+        ul {
+            margin-left: 20px;
+        }
+
+        .footer {
+            font-size: 11px;
+            font-weight: bold;
+            text-align: left;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1 class="title"><u>AUTHORITY LETTER</u></h1>
+        <h2 class="subtitle"><u>TO WHOMSOEVER IT MAY CONCERN</u></h2>
+        <p class="content">
+            I, the undersigned,<b>Mr. Himanshu Mody</b> , son of Mr. Pradeep Gourishankar Mody, Adult, Occupation - Service,
+            residing at Flat No. C-4804, Oberoi Exquisite, Aba Karmarkar Road, Goregaon (East), Mumbai - 400063,
+            Group Chief Financial Officer of <b> Suzlon Energy Limited</b> , a company incorporated under the Companies Act,
+            1956, having its registered office at “Suzlon”, 5, Shrimali Society, near Shri Krishna Complex,
+            Navrangpura, Ahmedabad - 380009 and corporate office at One Earth, Hadapsar, Pune-411028 (hereinafter
+            referred to as the <b> “Company”</b> ), hereby nominate, constitute and appoint <b> Mr. M Praveen Kumar</b> , son of Shri.
+            B Madan Mohan, Adult, presently residing at 1133, LIG - 2, TNHB, Avadi, Chennai - 600054, being the
+            State Head (Customer Relations) – Chennai of the Company (hereinafter referred to as the <b>“Attorney”</b>),
+            to be our true and lawful attorney and to do or cause to be done in the name of Company and on behalf of
+            the Company, all or any of the acts, deeds, matters and things namely:
+
+        </p>
+
+        <ul class="actions">
+            <li>To sign and execute a Comprehensive Operations & Maintenance Contract with Indian Oil Corporation Limited <b>(IOCL)</b> for operation & maintenance of its 48.3 MW Windfarm situated at Vajrakarur, Gandikota Site, Andhra Pradesh for a period of one month, which may be renewed for another one month (hereinafter referred as <b>“@Model.SubjectMatter”</b>);</li>
+            <li>To sign and execute such other incidental and ancillary documents, letters and such other papers in favour of IOCL for the Subject Matter;</li>
+            <li>To witness the affixation of the Common Seal of the Company wherever and to the extent affixed / required to be affixed on such documents, letters and papers including but not limiting to those referred to in clauses hereinabove.</li>
+        </ul>
+        <p class="content">
+            All acts, deeds, matters and things lawfully done by the Attorney pursuant to this Authority Letter
+            shall be binding upon the Company and the Company hereby agrees to ratify and confirm, if so required,
+            all and whatsoever the Attorney lawfully does or causes to be done by virtue of this Authority Letter.
+        </p>
+        <p class="content">
+            The aforesaid Authority Letter is for the specific and limited purpose, as mentioned hereinabove and
+            the validity of this Authority Letter would expire on <b>28th February, 2025</b> or on withdrawal of this
+            Authority Letter by the Company, whichever is earlier.
+        </p>
+        <p class="signature">IN WITNESS WHEREOF I, the above named Mr. Himanshu Mody, have hereunto set my hand on this <b>26th day of December 2024</b> at Pune.</p>
+        <p class="footer">For Suzlon Energy Limited</p>
+        <p class="footer"><strong>Himanshu Mody</strong><br>Group Chief Financial Officer</p>
+    </div>
+</body>
+</html>
+

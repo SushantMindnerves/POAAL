@@ -1,0 +1,3592 @@
+﻿@using System.Web.Optimization;
+@using POAALRequests.Models;
+@model  RequestDetails
+@{
+    ViewBag.Title = "CreateRequest";
+    UserInfo _userInfo = (UserInfo)HttpContext.Current.Session["__UserInfo"];
+}
+
+<style>
+
+    .tblActivityLogCls {
+        width: 757px;
+        height: 390px;
+        overflow: auto;
+    }
+
+    .center {
+        margin: auto;
+        padding: 10px;
+        text-align: center;
+        box-shadow: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px;
+        margin: 10px;
+    }
+
+    .size {
+        font-size: medium;
+        font-weight: 600;
+    }
+
+    .center.Template {
+        width: 200px; /* Set a default width */
+        height: 250px; /* Set a default height */
+        text-align: center; /* Center content inside the div */
+        margin: 10px auto; /* Center the div horizontally */
+        border: 1px solid #ddd; /* Optional border for visual clarity */
+        padding: 10px; /* Optional padding */
+        box-sizing: border-box; /* Include padding and border in the width/height */
+    }
+
+        .center.Template img {
+            height: 150px;
+            width: 160px;
+            margin-bottom: 10px;
+        }
+
+    .card-body {
+        max-height: 500px; /* Set the maximum height */
+        overflow-y: auto; /* Enable vertical scrolling if content overflows */
+        overflow-x: hidden; /* Disable horizontal scrolling */
+        padding: 15px; /* Optional padding */
+        border: 1px solid #ddd; /* Optional border for better appearance */
+        background-color: #f9f9f9; /* Optional background color */
+        box-sizing: border-box; /* Ensure padding is included in the height */
+    }
+
+    .dropdown-textbox-container {
+        position: relative;
+        display: inline-block;
+        width: 100%;
+    }
+
+    .dropdown-textbox {
+        width: 100%;
+        padding-right: 30px; /* Space for the arrow */
+        box-sizing: border-box;
+    }
+
+    .dropdown-textbox-container::after {
+        content: "";
+        position: absolute;
+        right: 10px; /* Position of the arrow inside the textbox */
+        top: 50%;
+        transform: translateY(-50%);
+        width: 0;
+        height: 0;
+        border-left: 6px solid transparent;
+        border-right: 6px solid transparent;
+        border-top: 6px solid #555; /* Arrow color */
+        pointer-events: none; /* Allow clicking through the arrow */
+    }
+
+    .large-checkbox {
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+    }
+</style>
+
+<div class="mb-5">
+    @using (Html.BeginForm("CreateRequest", "Home", FormMethod.Post, new { enctype = "multipart/form-data", @class = "form-horizontal", role = "form", @id = "form" }))
+    {
+
+        <div class="card  ">
+            <div class="card-header">
+                <div class="container-fluid px-3">
+                    <div class="d-flex justify-content-between">
+                        <span class="heading">Request Form For POA/AL Holders</span>
+                        @if (!(Model.Status == CommonConstants.STATUS_BY.INITIATOR && Model.ON_STAGE == CommonConstants.ON_STAGE.INITIATOR))
+                        {
+                            <a href="javascript:DisplayActivityLogDialog();"> <label style="width:40px;cursor:pointer"><img src="~/Content/images/message_icon.png"></label> </a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            @Html.HiddenFor(m => m.RequestId)
+            @Html.HiddenFor(m => m.ActionBy)
+            @Html.HiddenFor(m => m.HODMailId)
+            @Html.HiddenFor(m => m.HODDomainId)
+            @Html.HiddenFor(m => m.LEGAL_DomainId)
+            @Html.HiddenFor(m => m.LEGAL_MailId)
+            @Html.HiddenFor(m => m.LEGALHOD_DomainId)
+            @Html.HiddenFor(m => m.LEGALHOD_MailId)
+            @Html.HiddenFor(m => m.LEGALHOD_Name)
+            @Html.HiddenFor(m => m.ON_STAGE)
+            @Html.HiddenFor(m => m.STATUS_NAME)
+            @Html.HiddenFor(m => m.BEHALF_REQUESTER_EMAILID)
+            @Html.HiddenFor(m => m.BEHALF_REQUESTER_DOMAIN_ID)
+
+            <div class="highlighted-bg">
+                <div class="row">
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <!-- Icon and Label with mandatory asterisk and tooltip button -->
+                            <i class="fa fa-user"></i>
+                            @Html.Label("Name of Proposed Authority holder")
+                            <label class="MandatoryAsterick">*</label>
+
+                            <!-- Tooltip Button -->
+                            <button type="button" class="btn btn-info btn-sm" data-toggle="tooltip" data-placement="top" style=" font-size: -33px; line-height: 13px; padding: 0px 9px; }" title="Please Enter the Name as per the Government ID.">
+                                ℹ️
+                            </button>
+                            <div class="dropdown-textbox-container">
+                                <!-- Input Field -->
+                                @Html.TextBoxFor(m => m.BEHALF_REQUESTER_NAME, new { @class = "form-control", placeholder = "Please Select Name of Authority holder", id = "Name" })
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <i class="fa fa-briefcase"></i> @Html.Label("Father's Name of Proposed Authority holder") <label class="MandatoryAsterick">*</label>
+                            @Html.TextBoxFor(m => m.FathersName, new { @class = "form-control", placeholder = "Enter Father's Name of Proposed Authority holder", autocomplete = "off" })
+                        </div>
+                    </div>
+
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <i class="fa fa-address-card"></i>
+                            @Html.Label("Address of Proposed Authority Holder") <label class="MandatoryAsterick">*</label>
+                            <!-- Tooltip Button -->
+                            <button type="button" class="btn btn-info btn-sm" data-toggle="tooltip" data-placement="top" style=" font-size: -33px; line-height: 13px; padding: 0px 9px; }" title="Please Enter the Address as per the Government ID.">
+                                ℹ️
+                            </button>
+                            @Html.TextBoxFor(m => m.Address, new { @class = "form-control", placeholder = "Enter address here", autocomplete = "off" })
+                        </div>
+                    </div>
+
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <i class="fa fa-briefcase"></i> @Html.Label("Designation of Proposed Authority holder") <label class="MandatoryAsterick">*</label>
+                            @Html.TextBoxFor(m => m.Designation, new { @class = "form-control", placeholder = "Enter designation", autocomplete = "off" })
+                        </div>
+                    </div>
+
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <i class="fa fa-user"></i> @Html.Label("HOD of Proposed Authority holder") <label class="MandatoryAsterick">*</label>
+                            <div class="dropdown-textbox-container">
+                                @Html.TextBoxFor(m => m.HODName, new { @class = "form-control", placeholder = "Please Enter HOD name" })
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <i class="fa fa-briefcase"></i>
+                            @Html.Label("Entity") <label class="MandatoryAsterick">*</label>
+
+                            @Html.DropDownListFor(m => m.Entity,
+                                new SelectList(ViewBag.CompanyList, "CompanyID", "CompanyName"),
+                                "Select Entity",
+                                new { @class = "form-control", @id = "Entity" })
+                        </div>
+                    </div>
+
+                    <!-- Hidden textbox that will be shown when CompanyID 500 is selected -->
+                    <div class="col-sm-4" id="otherCompanyTextBox" style="display: none;">
+                        <div class="form-group">
+                            @Html.Label("Other Company")
+                            @Html.TextBoxFor(m => m.OthersCompanyDetails, new { @class = "form-control", placeholder = "Specify Other Company" })
+                        </div>
+                    </div>
+
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <i class="fa fa-clock"></i> @Html.Label("Term/Duration of the POA/AL") <label class="MandatoryAsterick">*</label>
+                            @Html.TextBoxFor(m => m.TermOfPOA, new { @class = "form-control", placeholder = "Please Enter term of POA", autocomplete = "off" })
+                        </div>
+                    </div>
+
+                </div>
+                <div class="row" style="margin-top:5px">
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <i class="fa fa-list-alt"></i> @Html.Label("Specific") <label class="MandatoryAsterick">*</label>
+                            <div class="display-flex">
+                                @Html.RadioButtonFor(model => model.SpecificOrGeneral, "1", new { @class = "radio", @name = "SpecificStatus", @id = "Specific" }) &nbsp;
+                                <label style="margin-top:10px;">Yes</label>
+                                &nbsp;&nbsp;&nbsp;
+                                <div style="display: none;">
+                                    @Html.RadioButtonFor(model => model.SpecificOrGeneral, "2", new { @class = "radio", @name = "SpecificStatus", @id = "General" }) &nbsp;
+                                    <label style="margin-top:10px;">General</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <i class="fa fa-list-alt"></i> @Html.Label("Document Type") <label class="MandatoryAsterick">*</label>
+                            <div class="display-flex">
+                                @Html.RadioButtonFor(model => model.POAType, "1", new { @class = "radio", @name = "DVPStatus", @id = "POA" }) &nbsp;
+                                <label style="margin-top:10px;">POA</label>
+                                &nbsp;&nbsp;&nbsp;
+                                @Html.RadioButtonFor(model => model.POAType, "2", new { @class = "radio", @name = "DVPStatus", @id = "AL" }) &nbsp;
+                                <label style="margin-top:10px;">AL</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <i class="fa fa-list-alt"></i> @Html.Label("Renewal or New POA/AL") <label class="MandatoryAsterick">*</label>
+                            <div class="display-flex">
+                                @Html.RadioButtonFor(model => model.RenewalOrNew, "1", new { @class = "radio", @name = "RenewalStatus", @id = "RenewalOrNewYes" }) &nbsp;
+                                <label style="margin-top:10px;">New</label>
+                                &nbsp;&nbsp;&nbsp;
+                                @Html.RadioButtonFor(model => model.RenewalOrNew, "2", new { @class = "radio", @name = "RenewalStatus", @id = "RenewalOrNewNo" }) &nbsp;
+                                <label style="margin-top:10px;">Renewal</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <i class="fa fa-list-alt"></i> @Html.Label("Existing POA (if Any)") <label class="MandatoryAsterick">*</label>
+                            <div class="display-flex">
+                                @Html.RadioButtonFor(model => model.ExstingPOAType, "1", new { @class = "radio", @name = "DVPStatus1", @id = "POA_Yes" }) &nbsp;
+                                <label style="margin-top:10px;">Yes</label>
+                                &nbsp;&nbsp;&nbsp;
+                                @Html.RadioButtonFor(model => model.ExstingPOAType, "2", new { @class = "radio", @name = "DVPStatus1", @id = "POA_No" }) &nbsp;
+                                <label style="margin-top:10px;">No</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TextBox for Designation and Entity, initially hidden -->
+                    <div class="col-sm-3" id="detailsTextbox" style="display: none; margin-top: 15px; margin-bottom: 15px">
+                        <div class="form-group">
+                            <i class="fa fa-briefcase"></i> @Html.Label("Existing POA Details") <label class="MandatoryAsterick">*</label>
+                            @Html.TextBoxFor(m => m.ExstingPOATypeDetails, new { @class = "form-control", placeholder = "Enter Existing POA Details" })
+                        </div>
+                    </div>
+
+                    <div class="col-sm-12">
+                        <div class="form-group">
+                            <div class="row">
+                                <!-- Subject Matter/Purpose -->
+                                <div class="col-sm-12">
+                                    <i class="fa fa-comment"></i> @Html.Label("Subject Matter/Purpose to be inserted in POA/AL") <label class="MandatoryAsterick">*</label>
+                                    @Html.TextAreaFor(m => m.SubjectMatter, new { @class = "form-control", @rows = "3", @style = "resize: none;width: 100%", @placeholder = "Enter subject matter or purpose" })
+                                </div>
+                                <!-- Reason for Issuance -->
+                                <div class="col-sm-12">
+                                    <i class="fa fa-comment"></i> @Html.Label("Reason for Issuance") <label class="MandatoryAsterick">*</label>
+                                    @Html.TextAreaFor(m => m.ReasonForIssuance, new { @class = "form-control", @rows = "3", @style = "resize: none;width: 100%", @placeholder = "Enter reason for issuance" })
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.QueryToInitiatorRemark))
+                    {
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <div class="row">
+                                    <!-- Subject Matter/Purpose -->
+                                    <div class="col-sm-6">
+                                        <i class="fa fa-comment"></i> @Html.Label("ResponseToQuery") <label class="MandatoryAsterick">*</label>
+                                        @Html.TextAreaFor(m => m.ResponseToQuery, new { @class = "form-control", @rows = "3", @style = "resize: none;width: 100%", @placeholder = "Enter Response To Query" })
+                                    </div>
+                                    <!-- Reason for Issuance -->
+                                    <div class="col-sm-6">
+                                        <i class="fa fa-comment"></i> @Html.Label("QueryToInitiatorRemark") <label class="MandatoryAsterick">*</label>
+                                        @Html.TextAreaFor(m => m.QueryToInitiatorRemark, new { @class = "form-control", @rows = "3", @style = "resize: none;width: 100%", @placeholder = "Query To Initiator Remark" })
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="row" style="margin-top:5px">
+                    <h5 style="margin: 13px;"><b>Documents</b> </h5>
+                    <div class="col-sm-6">
+                        @Html.Label("Upload Supporting Documents")
+                        <span style="display:flex;">
+                            <input type="file" class="custom-file-input" id="file-input-initiator" name="Initiator_Files" multiple>
+                            <label class="custom-file-label" for="file-input" style="margin-left: -150px; margin-top: 5px;">No File Found</label>
+
+                            <button type="button" id="upload-button-initiator" class="btn btn-primary" style="margin-top: -10px !important; margin: auto; font-size: 14px; line-height: 15px; padding: 7px 20px ">Upload</button>
+                        </span>
+
+                        <div>
+                            <table id="Documents-initiator" class="table table-striped table-bordered display" style="margin-top:10px;">
+                                <thead>
+                                    <tr>
+                                        <td style="display:none">
+                                            <b>Id</b>
+                                        </td>
+                                        <td>
+                                            <b>File Name</b>
+                                        </td>
+                                        <td>
+                                            <b>File Size</b>
+                                        </td>
+                                        <td>
+                                            <b>Uploded By</b>
+                                        </td>
+                                        <td>
+                                            <b>Role</b>
+                                        </td>
+                                        <td style="width:30%">
+                                            <b>Action</b>
+                                        </td>
+
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                                <tfoot>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+
+                @if (Model.Status > CommonConstants.STATUS_BY.INITIATOR && Model.ON_STAGE > CommonConstants.ON_STAGE.INITIATOR)
+                {
+                    <hr class="subqt-hr" />
+
+                    <div class="row">
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label>Approvar Name</label> <span class="MandatoryAsterick"> *</span>
+                                @Html.TextBoxFor(m => m.HODName, new { @class = "form-control", @rows = 5, @style = "resize:none;", @readonly = true })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label> HOD Status</label> <span class="MandatoryAsterick"> *</span>
+                                @Html.DropDownListFor(m => m.HODSTATUS, (List<SelectListItem>)ViewBag.HODAPPSTATUS, "Please select Status", new { @class = "form-control" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3" style="display:none">
+                            <div class="form-group">
+                                <label> Approved Date</label> <span class="MandatoryAsterick"> *</span>
+                                @Html.TextBoxFor(m => m.HOD_APPROVE_DATE, new { @class = "form-control", @rows = 5, @style = "resize:none;", @readonly = true })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label> HOD Approve/Resend Comment :</label> <span class="MandatoryAsterick"> *</span>
+                                @Html.TextAreaFor(m => m.HOD_COMMENT, new { @class = "form-control", @rows = 5, @style = "resize:none;" })
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                @if (Model.Status > CommonConstants.STATUS_BY.HOD && Model.ON_STAGE > CommonConstants.ON_STAGE.HOD)
+                {
+
+                    <hr class="subqt-hr" />
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label>Legal Approvar Name</label> <span class="MandatoryAsterick"> *</span>
+                                @Html.TextBoxFor(m => m.LEGAL_Name, new { @class = "form-control", @rows = 5, @style = "resize:none;", @readonly = true })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label> Legal Approvar Status</label> <span class="MandatoryAsterick"> *</span>
+                                @Html.DropDownListFor(m => m.LEGALSTATUS, (List<SelectListItem>)ViewBag.LEGALAPPSTATUS, "Please select Status", new { @class = "form-control" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3" style="display:none">
+                            <div class="form-group">
+                                <label> Legal Approved Date</label> <span class="MandatoryAsterick"> *</span>
+                                @Html.TextBoxFor(m => m.LEGAL_APPROVE_DATE, new { @class = "form-control", @rows = 5, @style = "resize:none;", @readonly = true })
+                            </div>
+                        </div>
+
+
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label> Legal Approve/Resend Comment :</label> <span class="MandatoryAsterick"> *</span>
+                                @Html.TextAreaFor(m => m.LEGAL_COMMENT, new { @class = "form-control", @rows = 5, @style = "resize:none;" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+
+                            @Html.Label("Upload Supporting Documents")
+                            <span style="display:flex;">
+                                <input type="file" class="custom-file-input" id="file-input-LegalTeam" name="FilesLegalTeam" multiple>
+                                <label class="custom-file-label" for="file-input-LegalTeam" style="margin-left: -150px; margin-top: 5px;">No File Found</label>
+
+                                <button type="button" id="upload-button-LegalTeam" class="btn btn-primary" style="margin-top: -10px !important; margin: auto; font-size: 14px; line-height: 15px; padding: 7px 20px ">Upload</button>
+                            </span>
+
+                            <div>
+                                <table id="Documents-LegalTeam" class="table table-striped table-bordered display" style="margin-top:10px;">
+                                    <thead>
+                                        <tr>
+                                            <td style="display:none">
+                                                <b>Id</b>
+                                            </td>
+                                            <td>
+                                                <b>File Name</b>
+                                            </td>
+                                            <td>
+                                                <b>File Size</b>
+                                            </td>
+                                            <td>
+                                                <b>Uploded By</b>
+                                            </td>
+                                            <td>
+                                                <b>Role</b>
+                                            </td>
+                                            <td style="width:30%">
+                                                <b>Action</b>
+                                            </td>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    </tbody>
+                                    <tfoot>
+                                    </tfoot>
+                                </table>
+                            </div>
+
+                        </div>
+                    </div>
+                    if (!string.IsNullOrEmpty(Model.QueryToLegalTeamRemark))
+                    {
+                        <hr class="subqt-hr" />
+                        <div class="row">
+
+
+
+
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <div class="row">
+
+                                        @*<div class="col-sm-6">
+                                                <i class="fa fa-comment"></i> @Html.Label("ResponseToQuery") <label class="MandatoryAsterick">*</label>
+                                                @Html.TextAreaFor(m => m.ResponseToQuery, new { @class = "form-control", @rows = "3", @style = "resize: none;width: 100%", @placeholder = "Enter Response To Query" })
+                                            </div>*@
+
+                                        <div class="col-sm-12" style=" margin-top: 20px;">
+                                            @Html.Label("Legal HOD Resend Comment") <label class="MandatoryAsterick">*</label>
+                                            @Html.TextAreaFor(m => m.QueryToLegalTeamRemark, new { @class = "form-control", @rows = "3", @style = "resize: none;width: 100%", @placeholder = "Query To Initiator Remark", @disabled = true })
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6" style=" margin-top: 20px;">
+                                @Html.Label("Legal HOD uploded Documents")
+                                <table id="Documents-Query-LegalHOD" class="table table-striped table-bordered display" style="margin-top:10px;">
+                                    <thead>
+                                        <tr>
+                                            <td style="display:none">
+                                                <b>Id</b>
+                                            </td>
+                                            <td>
+                                                <b>File Name</b>
+                                            </td>
+                                            <td>
+                                                <b>File Size</b>
+                                            </td>
+
+                                            <td>
+                                                <b>Uploded By</b>
+                                            </td>
+                                            <td>
+                                                <b>Role</b>
+                                            </td>
+
+                                            <td style="width:30%">
+                                                <b>Action</b>
+                                            </td>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    </tbody>
+                                    <tfoot>
+                                    </tfoot>
+                                </table>
+                            </div>
+
+
+                        </div>
+                    }
+                }
+
+                @if (Model.Status > CommonConstants.STATUS_BY.LEGAL && Model.ON_STAGE > CommonConstants.ON_STAGE.LEGAL)
+                {
+                    <hr class="subqt-hr" />
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label>HOD  Legal Approvar Name</label> <span class="MandatoryAsterick"> *</span>
+                                @Html.TextBoxFor(m => m.LEGALHOD_Name, new { @class = "form-control", @rows = 5, @style = "resize:none;", @readonly = true })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label>HOD Legal Approvar Status</label> <span class="MandatoryAsterick"> *</span>
+                                @Html.DropDownListFor(m => m.LEGALHODSTATUS, (List<SelectListItem>)ViewBag.LEGALHODAPPSTATUS, "Please select Status", new { @class = "form-control" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3" style="display:none">
+                            <div class="form-group">
+                                <label>HOD Legal Approved Date</label> <span class="MandatoryAsterick"> *</span>
+                                @Html.TextBoxFor(m => m.LEGALHOD_APPROVE_DATE, new { @class = "form-control", @rows = 5, @style = "resize:none;", @readonly = true })
+                            </div>
+                        </div>
+
+
+
+
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label>HOD Legal Approve/Resend Comment :</label> <span class="MandatoryAsterick"> *</span>
+                                @Html.TextAreaFor(m => m.LEGALHOD_COMMENT, new { @class = "form-control", @rows = 5, @style = "resize:none;" })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            @Html.Label("Upload Supporting Documents")
+                            <span style="display:flex;">
+                                <input type="file" class="custom-file-input" id="file-input-LegalHOD" name="FilesLegalHOD" multiple>
+                                <label class="custom-file-label" for="file-input-LegalHOD" style="margin-left: -150px; margin-top: 5px;">No File Found</label>
+
+                                <button type="button" id="upload-button-LegalHOD" class="btn btn-primary" style="margin-top: -10px !important; margin: auto; font-size: 14px; line-height: 15px; padding: 7px 20px ">Upload</button>
+                            </span>
+
+                            <div>
+                                <table id="Documents-LegalHOD" class="table table-striped table-bordered display" style="margin-top:10px;">
+                                    <thead>
+                                        <tr>
+                                            <td style="display:none">
+                                                <b>Id</b>
+                                            </td>
+                                            <td>
+                                                <b>File Name</b>
+                                            </td>
+                                            <td>
+                                                <b>File Size</b>
+                                            </td>
+                                            <td>
+                                                <b>Uploded By</b>
+                                            </td>
+                                            <td>
+                                                <b>Role</b>
+                                            </td>
+                                            <td style="width:30%">
+                                                <b>Action</b>
+                                            </td>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    </tbody>
+                                    <tfoot>
+                                    </tfoot>
+                                </table>
+                            </div>
+
+                        </div>
+                    </div>
+
+
+
+                }
+
+                @if (Model.Status > CommonConstants.STATUS_BY.LEGAL_HOD && Model.ON_STAGE > CommonConstants.ON_STAGE.LEGAL_HOD)
+                {
+                    <hr class="subqt-hr" />
+                    <div class="row" id="AuthorisedSignatorydv">
+
+
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <i class="fa fa-user"></i>
+                                @Html.Label("Authorised Signatory Name")
+                                <label class="MandatoryAsterick">*</label>
+                                @Html.TextBoxFor(m => m.AuthorisedSignatoryName, new { @class = "form-control", placeholder = "Please Select Authorised Signatory Name" })
+                                @Html.HiddenFor(m => m.AuthorisedSignatoryEmailId)
+                                @Html.HiddenFor(m => m.AuthorisedSignatoryDomainId)
+
+                            </div>
+                        </div>
+
+                        <div class="col-sm-4">
+                            <div class="form-group">
+
+                                <i class="fa fa-user"></i>
+                                @Html.Label("Authorised Signatory PA  Name")
+                                @Html.TextBoxFor(m => m.AuthorisedSignatoryPAName, new { @class = "form-control", placeholder = "Please Select Authorised Signatory PA Name" })
+                                @Html.HiddenFor(m => m.AuthorisedSignatoryPADomainId)
+                                @Html.HiddenFor(m => m.AuthorisedSignatoryPAEmailId)
+
+                            </div>
+                        </div>
+
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <label>Expiry Date</label> <span class="MandatoryAsterick"> *</span>
+                                @Html.TextBoxFor(m => m.ExpiryDate, new { @class = "form-control", @rows = 5, @style = "resize:none;background-color: #ebebeb  !important;", placeholder = "Expiry Date", autocomplete = "off", @readonly = true })
+                            </div>
+                        </div>
+
+
+
+
+
+
+                    </div>
+                    <div class="row">
+
+                        <h5 style="margin: 13px;"><b>Documents</b> </h5>
+                        <div class="col-sm-6">
+                            @Html.Label("Upload Supporting Documents")
+                            <span style="display:flex;">
+                                <input type="file" class="custom-file-input" id="file-input" name="Files" multiple>
+                                <label class="custom-file-label" for="file-input" style="margin-left: -150px; margin-top: 5px;">No File Found</label>
+
+                                <button type="button" id="upload-button" class="btn btn-primary" style="margin-top: -10px !important; margin: auto; font-size: 14px; line-height: 15px; padding: 7px 20px ">Upload</button>
+                            </span>
+
+                            <div>
+                                <table id="Documents" class="table table-striped table-bordered display" style="margin-top:10px;">
+                                    <thead>
+                                        <tr>
+                                            <td style="display:none">
+                                                <b>Id</b>
+                                            </td>
+                                            <td>
+                                                <b>File Name</b>
+                                            </td>
+                                            <td>
+                                                <b>File Size</b>
+                                            </td>
+                                            <td>
+                                                <b>Uploded By</b>
+                                            </td>
+                                            <td>
+                                                <b>Role</b>
+                                            </td>
+                                            <td style="width:30%">
+                                                <b>Action</b>
+                                            </td>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    </tbody>
+                                    <tfoot>
+                                    </tfoot>
+                                </table>
+                            </div>
+
+                        </div>
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label>Comment :</label> <span class="MandatoryAsterick"> *</span>
+                                @Html.TextAreaFor(m => m.ClosingRemark, new { @class = "form-control", @rows = 5, @style = "resize:none;" })
+                            </div>
+                        </div>
+                    </div>
+
+
+                }
+
+                @if (Model.Status > CommonConstants.STATUS_BY.RETURN_LEGAL && Model.ON_STAGE > CommonConstants.ON_STAGE.RETURN_LEGAL)
+                {
+                    <hr class="subqt-hr" />
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label>Requester Name</label> <span class="MandatoryAsterick"> *</span>
+                                @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @rows = 5, @style = "resize:none;", @readonly = true })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label>Request Date</label> <span class="MandatoryAsterick"> *</span>
+                                @Html.TextBoxFor(m => m.CreatedDate, new { @class = "form-control", @rows = 5, @style = "resize:none;", @readonly = true })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label>Comment</label> <span class="MandatoryAsterick"> *</span>
+                                @Html.TextAreaFor(m => m.RequesterVerifyComment, new { @class = "form-control", @rows = 5, @style = "resize:none;" })
+                            </div>
+                        </div>
+
+                    </div>
+                }
+
+                @if (Model.IS_REQUESTER_APPROVE == CommonConstants.RequesterApprove.Approve)
+                {
+                    <hr class="subqt-hr" />
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label>Legal Approvar Name</label> <span class="MandatoryAsterick"> *</span>
+                                @Html.TextBoxFor(m => m.LEGAL_Name, new { @class = "form-control", @rows = 5, @style = "resize:none;", @readonly = true })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label> Legal Approvar Status</label> <span class="MandatoryAsterick"> *</span>
+                                @Html.DropDownListFor(m => m.HODSTATUS, (List<SelectListItem>)ViewBag.HODAPPSTATUS, "Please select Status", new { @class = "form-control", @id = "legalstatus_forapp", @readonly = true, @disabled = true })
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3" style="display:none">
+                            <div class="form-group">
+                                <label> Legal Approved Date</label> <span class="MandatoryAsterick"> *</span>
+                                @Html.TextBoxFor(m => m.LEGAL_APPROVE_DATE, new { @class = "form-control", @rows = 5, @style = "resize:none;", @readonly = true })
+                            </div>
+                        </div>
+
+
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label> Sent To Authorised Signatory Comment :</label> <span class="MandatoryAsterick"> *</span>
+                                @Html.TextAreaFor(m => m.SENTTODEPTHEADCOM, new { @class = "form-control", @rows = 5, @style = "resize:none;" })
+                            </div>
+                        </div>
+
+                    </div>
+                }
+
+
+                @if (Model.Status > CommonConstants.STATUS_BY.RETURN_TO_REQUESTER_FOR_VERIFY && Model.ON_STAGE > CommonConstants.ON_STAGE.RETURN_TO_REQUESTER && Model.ON_STAGE != CommonConstants.ON_STAGE.REQUESTVERIFIREDBYREQUESTER)
+                {
+                    <hr class="subqt-hr" />
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <i class="fa fa-user"></i>
+                                @Html.Label("Authorised Signatory Name")
+                                <label class="MandatoryAsterick">*</label>
+                                @Html.TextBoxFor(m => m.AuthorisedSignatoryName, new { @class = "form-control", placeholder = "Please Select Authorised Signatory Name", @disabled = true })
+                                @Html.HiddenFor(m => m.AuthorisedSignatoryEmailId)
+                                @Html.HiddenFor(m => m.AuthorisedSignatoryDomainId)
+
+                            </div>
+                        </div>
+
+                        <div class="col-sm-4">
+                            <div class="form-group">
+
+                                <i class="fa fa-user"></i>
+                                @Html.Label("Authorised Signatory PA  Name")
+                                @Html.TextBoxFor(m => m.AuthorisedSignatoryPAName, new { @class = "form-control", placeholder = "Please Select Authorised Signatory PA Name", @disabled = true })
+                                @Html.HiddenFor(m => m.AuthorisedSignatoryPADomainId)
+                                @Html.HiddenFor(m => m.AuthorisedSignatoryPAEmailId)
+
+                            </div>
+                        </div>
+
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <label>Expiry Date</label> <span class="MandatoryAsterick"> *</span>
+                                @Html.TextBoxFor(m => m.ExpiryDate, new { @class = "form-control", @rows = 5, @style = "resize:none;background-color: #ebebeb  !important;", placeholder = "Expiry Date", autocomplete = "off", @readonly = true, @disabled = true })
+                            </div>
+                        </div>
+                        <div class="col-sm-12">
+                            <h5><b>Scan Documents</b> </h5>
+                        </div>
+                        <div class="col-sm-6">
+                            @Html.Label("Upload Scan Copy Documents")
+                            <span style="display:flex;">
+                                <input type="file" class="custom-file-input" id="file-input_Scan" name="Scan_Files" multiple>
+                                <label class="custom-file-label" for="file-input" style="margin-left: -150px; margin-top: 5px;">No File Found</label>
+
+                                <button type="button" id="upload-button_scan" class="btn btn-primary" style="margin-top: -10px !important; margin: auto; font-size: 14px; line-height: 15px; padding: 7px 20px ">Upload</button>
+                            </span>
+
+                            <div>
+                                <table id="Scan_Documents" class="table table-striped table-bordered display" style="margin-top:10px;">
+                                    <thead>
+                                        <tr>
+                                            <td style="display:none">
+                                                <b>Id</b>
+                                            </td>
+                                            <td>
+                                                <b>File Name</b>
+                                            </td>
+                                            <td>
+                                                <b>File Size</b>
+                                            </td>
+                                            <td>
+                                                <b>Uploded By</b>
+                                            </td>
+                                            <td>
+                                                <b>Role</b>
+                                            </td>
+                                            <td style="width:30%">
+                                                <b>Action</b>
+                                            </td>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    </tbody>
+                                    <tfoot>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+
+                        @*<div class="col-sm-4">
+                                <div class="form-group">
+                                    <label>Approvar Status</label> <span class="MandatoryAsterick"> *</span>
+                                    @Html.DropDownListFor(m => m.DEPTHEADSTATUS, (List<SelectListItem>)ViewBag.DEPTHEADAPPSTATUS, "Please select Status", new { @class = "form-control", @id = "deptheadstatus_forapp" })
+                                </div>
+                            </div>*@
+
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label>Comment </label> <span class="MandatoryAsterick"> *</span>
+                                @Html.TextAreaFor(m => m.DEPTHeadClosingRemark, new { @class = "form-control", @rows = 5, @style = "resize:none;" })
+                            </div>
+                        </div>
+                    </div>
+
+                }
+
+                @if (Model.Status > CommonConstants.STATUS_BY.DEPT_HEAD && Model.ON_STAGE > CommonConstants.ON_STAGE.DEPT_HEAD && Model.ON_STAGE != CommonConstants.ON_STAGE.REQUESTVERIFIREDBYREQUESTER)
+                {
+                    <hr class="subqt-hr" />
+                    <div class="row" style="margin:0px;">
+
+                        <h5><b>Legal Scan  Documents</b> </h5>
+
+                        <div class="col-sm-6">
+                            @Html.Label("Upload LegalScan Copy Documents")
+                            <span style="display:flex;">
+                                <input type="file" class="custom-file-input" id="file-input_LegalScan" name="LegalScan_Files" multiple>
+                                <label class="custom-file-label" for="file-input" style="margin-left: -150px; margin-top: 5px;">No File Found</label>
+
+                                <button type="button" id="upload-button_LegalScan" class="btn btn-primary" style="margin-top: -10px !important; margin: auto; font-size: 14px; line-height: 15px; padding: 7px 20px ">Upload</button>
+                            </span>
+
+                            <div>
+                                <table id="LegalScan_Documents" class="table table-striped table-bordered display" style="margin-top:10px;">
+                                    <thead>
+                                        <tr>
+                                            <td style="display:none">
+                                                <b>Id</b>
+                                            </td>
+                                            <td>
+                                                <b>File Name</b>
+                                            </td>
+                                            <td>
+                                                <b>File Size</b>
+                                            </td>
+                                            <td>
+                                                <b>Uploded By</b>
+                                            </td>
+                                            <td>
+                                                <b>Role</b>
+                                            </td>
+                                            <td style="width:30%">
+                                                <b>Action</b>
+                                            </td>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    </tbody>
+                                    <tfoot>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label>Closing Remark </label> <span class="MandatoryAsterick"> *</span>
+                                @Html.TextAreaFor(m => m.LegalTeamClosingRemark, new { @class = "form-control", @rows = 5, @style = "resize:none;" })
+                            </div>
+                        </div>
+                    </div>
+
+                }
+
+
+                @if (Model.Status > CommonConstants.STATUS_BY.REQUESTER_AND_LEGAL_TEAM && Model.ON_STAGE > CommonConstants.ON_STAGE.REQUESTER_AND_LEGAL_TEAM && Model.ON_STAGE != CommonConstants.ON_STAGE.REQUESTVERIFIREDBYREQUESTER)
+                {
+
+                    <hr class="subqt-hr" />
+                    <div class="row" style="margin:0px;">
+                        <h5><b>Legal Surrendered</b></h5>
+
+                        <div class="col-sm-12">
+                            <div class="row">
+                                <!-- Checkbox Section -->
+                                <div class="col-sm-3">
+                                    <div class="form-group">
+                                        <label for="isSurrendered">POA/AL is Surrendered</label> <span class="MandatoryAsterick"> *</span><br />
+                                        <div style="display: flex; align-items: center;">
+                                            @Html.CheckBoxFor(m => m.isSurrendered, new { @class = "form-check-input large-checkbox", @id = "isSurrendered" })
+                                            <label for="isSurrendered" style="margin-left: 10px;">Yes</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Date of Surrender Section -->
+                                <div class="col-sm-3">
+                                    <div class="form-group">
+                                        <label>Date of Surrender</label> <span class="MandatoryAsterick"> *</span>
+                                        @Html.TextBoxFor(m => m.DateofSurrender, new { @class = "form-control", @style = "resize:none;", @readonly = "readonly," })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+
+                <div class="card-body-pad">
+                    <div class="row" style="margin:10px 10px;">
+                        <div style="display: flex; justify-content: flex-end;">
+                            <button id="btnSave" name="save" value="save" class="btn btn-sm btn-info btn-margin" style="display:none"> Save </button>
+                            <button id="btnReset" type="button" name="Reset" value="Reset" class="btn btn-sm btn-margin" style="background-color:darkorange;color:white"> Reset </button>
+                            <button id="btnSubmit" name="submit" value="submit" class="btn btn-sm btn-success btn-margin"> Submit </button>
+                            @*<button id="btnreview" name="review" value="submit" class="btn btn-sm btn-warning btn-margin"> ReviewToRequester </button>*@
+                            @*<button id="btnapprove" name="approve" value="approve" class="btn btn-sm btn-success btn-margin" style="display:none"> Approve </button>*@
+                            @if (Model.Status != 21 && Model.Status != 7 && Model.Status != 5 && Model.Status != 24 && _userInfo.IsLEGAL)
+                            {
+                                <button id="btnReject" type="button" name="reject" onclick="javascript: DisplayRejectDialog()" value="reject" class="btn btn-sm btn-margin" style="background-color: brown; color: white"> Reject </button>
+                            }
+
+                            <button id="btnsentbacktoRequester" name="sentbacktoRequester" value="sentbacktoRequester" class="btn btn-sm btn-margin" style="display: none;background-color:darkorange; color: white"> Send Back to Requestor </button>
+                            <button id="btnSentToRequester" name="SentToRequester" value="SentToRequester" class="btn btn-sm btn-success btn-margin" style="display:none"> Send To Requester</button>
+                            <button id="btnSentToDeptHead" name="SentToDeptHead" value="SentToDeptHead" class="btn btn-sm btn-primary btn-margin" style="display:none"> Send To Authorised Signatory </button>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+</div>
+
+<div id="ActivityLogPopUp" class="modal">
+    <div class="modal-dialog">
+        <div class="row">
+            <div class="panel-body table-responsive tblActivityLogCls">
+                <table id="tblActivityLog" class="table table-striped table-bordered display" style="background-color:white">
+                    <thead>
+                        <tr>
+                            <th style="text-align: center; vertical-align: middle;">Role </th>
+                            <th style="text-align: center; vertical-align: middle;">Action By</th>
+                            <th style="text-align: center; vertical-align: middle;">Status</th>
+                            @*<th style="text-align: center; vertical-align: middle;">Log Description</th>*@
+                            <th style="text-align: center; vertical-align: middle;">Remark</th>
+                            <th style="text-align: center; vertical-align: middle;">Action Taken On</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (ViewBag.History != null && ViewBag.History.Count > 0)
+                        {
+                            foreach (var item in ViewBag.History)
+                            {
+                                <tr>
+                                    <td>@item.Role</td>
+                                    <td>@item.UserName</td>
+                                    <td>@item.Status</td>
+                                    @*<td>@item.LogDescription</td>*@
+                                    <td>@item.Comments</td>
+                                    <td>@item.ActivityDate</td>
+                                </tr>
+
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+<div id="RejectPopUp" class="modal">
+    <div class="modal-dialog">
+        <div class="row">
+            <div class="panel-body table-responsive">
+                <form id="rejectForm">
+                    <div class="form-group">
+                        <label for="rejectReason">Reject Reason:</label>
+                        <textarea id="rejectReason" name="rejectReason" class="form-control" rows="4" placeholder="Enter reason for rejection..." required></textarea>
+                    </div>
+                    <div class="form-group text-right">
+                        <a class="btn btn-danger" href="javascript:RejectPOAAL()" style="color:white !important">Submit</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@*@if (Model.Status == 10 && Model.QueryToInitiatorRemark != null)
+    {
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                document.querySelector('#QueryToInitiatorRemark').setAttribute('disabled', 'disabled');
+            });
+        </script>
+    }*@
+
+@if (Model.Status == 10 && Model.QueryToInitiatorRemark != null)
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var remarkField = document.querySelector('#QueryToInitiatorRemark');
+            if (remarkField) {
+                remarkField.setAttribute('disabled', 'disabled');
+            }
+        });
+    </script>
+}
+@*@if (Model.Status == 13 && Model.DeptHead_Query_LegalTeam != null)
+    {
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                var remarkField = document.querySelector('#DeptHead_Query_LegalTeam');
+                if (remarkField) {
+                    remarkField.setAttribute('disabled', 'disabled');
+                }
+            });
+        </script>
+    }*@
+
+
+
+
+<script type="text/javascript">
+
+    //Popup Function which used to show the popup and his data
+    function DisplayActivityLogDialog() {
+        $("#ActivityLogPopUp").dialog({
+            height: 500,
+            width: 850,
+            modal: true,
+            resizable: false,
+            draggable: false,
+            title: "History",
+            create: function (event, ui) {
+                $(this).css("overflow", "hidden");
+                $(this).css("z-index", "1051");
+                //  $(this).css("overflow", "hidden");
+            },
+            open: function (event, ui) {
+                $("body").css("overflow", "hidden");
+                $(".ui-widget-overlay").css("pointer-events", "none");
+            },
+            close: function (event, ui) {
+                $("body").css("overflow", "");
+                $(".ui-widget-overlay").css("pointer-events", "");
+            }
+        });
+    }
+
+    //Popup Function which used to show the popup and his data
+    function DisplayRejectDialog() {
+        $("#RejectPopUp").dialog({
+            width: 850,
+            modal: true,
+            resizable: false,
+            draggable: false,
+            title: "Add Reject Reason",
+            create: function (event, ui) {
+                $(this).css("overflow", "hidden");
+                $(this).css("z-index", "1051");
+                //  $(this).css("overflow", "hidden");
+            },
+            open: function (event, ui) {
+                $("body").css("overflow", "hidden");
+                $(".ui-widget-overlay").css("pointer-events", "none");
+            },
+            close: function (event, ui) {
+                $("body").css("overflow", "");
+                $(".ui-widget-overlay").css("pointer-events", "");
+            }
+        });
+    }
+
+    document.getElementById('btnReset').addEventListener('click', function () {
+        // Reset the form with id 'form'
+        document.getElementById('form').reset();
+    });
+
+    $(document).on("keydown", function (event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+        }
+    });
+    $(document).ready(function () {
+
+        $(".menu_active ").removeClass("current");
+        $("#create").addClass("current");
+
+        $('[data-toggle="tooltip"]').tooltip();
+
+
+        console.log("jQuery is loaded");
+        console.log("POA_Yes is checked: " + $('#POA_Yes').is(':checked'));
+        $("#ExpiryDate").datepicker({
+            dateFormat: 'dd-M-yy',
+            changeYear: true,
+            changeMonth: true,
+            //minDate: 0,
+            firstDay: 1,
+            onSelect: function (e) {
+            }
+        });
+
+        $("#DateofSurrender").datepicker({
+            dateFormat: 'dd-M-yy',
+            changeYear: true,
+            changeMonth: true,
+            //minDate: 0,
+            firstDay: 1,
+            onSelect: function (e) {
+                // You can add custom logic here if needed
+            }
+        }).datepicker("setDate", new Date());
+
+
+
+
+        var selectedValue = $('#Entity').val();
+        if (selectedValue === "5000") {
+            $('#otherCompanyTextBox').show();
+        } else {
+            $('#otherCompanyTextBox').hide();
+        }
+
+        $('#Entity').change(function () {
+            var selectedValue = $(this).val();
+            if (selectedValue === "5000") {
+                $('#otherCompanyTextBox').show();  // Show the textbox when CompanyID 500 is selected
+            } else {
+                $('#otherCompanyTextBox').hide();  // Hide the textbox otherwise
+            }
+        });
+
+
+        // Check the default state of POA_Yes on page load
+        if ($('#POA_Yes').is(':checked')) {
+            $('#detailsTextbox').show(); // Show textbox if 'Yes' is selected by default
+        } else {
+            $('#detailsTextbox').hide(); // Hide textbox if 'Yes' is not selected
+        }
+
+        // Click event for Yes radio button
+        $('#POA_Yes').click(function () {
+            console.log("POA Yes radio button clicked");
+            $('#detailsTextbox').show();  // Show textbox if 'Yes' is selected
+        });
+
+        // Click event for No radio button
+        $('#POA_No').click(function () {
+            console.log("POA No radio button clicked");
+            $('#detailsTextbox').hide();  // Hide textbox if 'No' is selected
+        });
+
+        var model = @Html.Raw(Json.Encode(Model));
+        var _userInfo = @Html.Raw(Json.Encode(_userInfo));
+
+
+        var validationPerformed = false;
+
+        $("#form").submit(function (e) {
+            showLoader();
+            var initiallyDisabledFields = $(this).find(':input:disabled').toArray();
+            var initiallyDisabledCheckboxes = $(this).find(':checkbox:disabled').toArray();
+
+            // Step 2: Enable all disabled input and checkbox fields before validation
+            $(this).find(':input:disabled').prop('disabled', false);
+            $(this).find(':checkbox:disabled').prop('disabled', false);
+
+            // Get the value of the clicked button
+            var clickedButtonValue = $(document.activeElement).val();
+
+            // Step 3: Validation logic based on the clicked button value
+            switch (clickedButtonValue) {
+                case "submit":
+                    if (model.ActionBy == @CommonConstants.ActionBy.INITIATOR && model.ON_STAGE == @CommonConstants.ON_STAGE.INITIATOR) {
+                        ////debugger;
+                        if (!INITIATORValidationSubmit()) {
+                            reDisableInitiallyDisabledFields(initiallyDisabledFields, initiallyDisabledCheckboxes);
+                            hideLoader();
+                            return false;
+                        }
+                        return true;
+                    }
+                    else if (model.ActionBy == @CommonConstants.ActionBy.HOD && model.ON_STAGE == @CommonConstants.ON_STAGE.HOD) {
+                        ////debugger;
+                        if (!HODValidationSubmit()) {
+                            reDisableInitiallyDisabledFields(initiallyDisabledFields, initiallyDisabledCheckboxes);
+                            hideLoader();
+
+                            return false;
+                        }
+                        return true;
+                    }
+                    else if (model.ActionBy == @CommonConstants.ActionBy.LEGAL && model.ON_STAGE == @CommonConstants.ON_STAGE.LEGAL) {
+                        ////debugger;
+                        if (!LEGALValidationSubmit()) {
+                            reDisableInitiallyDisabledFields(initiallyDisabledFields, initiallyDisabledCheckboxes);
+                            hideLoader();
+
+                            return false;
+                        }
+                        return true;
+                    } else if (model.ActionBy == @CommonConstants.ActionBy.LEGAL_HOD && model.ON_STAGE == @CommonConstants.ON_STAGE.LEGAL_HOD) {
+                        ////debugger;
+                        if (!LEGALHODValidationSubmit()) {
+                            reDisableInitiallyDisabledFields(initiallyDisabledFields, initiallyDisabledCheckboxes);
+                            hideLoader();
+
+                            return false;
+                        }
+                        hideLoader();
+                        return true;
+                    }
+                     @*else if (model.ActionBy == @CommonConstants.ActionBy.RETURN_LEGAL && model.ON_STAGE == @CommonConstants.ON_STAGE.RETURN_LEGAL) {
+                        ////debugger;
+                        if (!RETURN_LEGALValidationSubmit()) {
+                            reDisableInitiallyDisabledFields(initiallyDisabledFields, initiallyDisabledCheckboxes);
+                            return false;
+                        }
+
+                        return true;
+                    }*@
+                    else if (model.ActionBy == @CommonConstants.ActionBy.INITIATOR && model.ON_STAGE == @CommonConstants.ON_STAGE.RETURN_TO_REQUESTER ) {
+                        ////debugger;
+                        if (!RETURN_REQUESTER_ValidationSubmit()) {
+                            reDisableInitiallyDisabledFields(initiallyDisabledFields, initiallyDisabledCheckboxes);
+                            hideLoader();
+
+                            return false;
+                        }
+
+                        return true;
+                    }
+                    else if (model.ActionBy == @CommonConstants.ActionBy.LEGAL && model.ON_STAGE == @CommonConstants.ON_STAGE.REQUESTVERIFIREDBYREQUESTER) {
+                        ////debugger;
+                        if (!REQUESTVERIFIREDBYREQUESTER_ValidationSubmit()) {
+                            reDisableInitiallyDisabledFields(initiallyDisabledFields, initiallyDisabledCheckboxes);
+                            hideLoader();
+
+                            return false;
+                        }
+
+                        return true;
+                    }
+                    else if (model.ActionBy == @CommonConstants.ActionBy.DEPT_HEAD && model.ON_STAGE == @CommonConstants.ON_STAGE.DEPT_HEAD) {
+                        ////debugger;
+                        if (!DEPT_HEAD_ValidationSubmit()) {
+                            reDisableInitiallyDisabledFields(initiallyDisabledFields, initiallyDisabledCheckboxes);
+                            hideLoader();
+
+                            return false;
+                        }
+
+                        return true;
+                    } else if (model.ActionBy == @CommonConstants.ActionBy.LEGAL && model.ON_STAGE == @CommonConstants.ON_STAGE.REQUESTER_AND_LEGAL_TEAM) {
+                        ////debugger;
+                        if (!Return_Requester_Legal_ValidationSubmit()) {
+                            reDisableInitiallyDisabledFields(initiallyDisabledFields, initiallyDisabledCheckboxes);
+                            hideLoader();
+
+                            return false;
+                        }
+
+                        return true;
+                    }
+
+                    else if (model.ActionBy == @CommonConstants.ActionBy.LEGAL && model.ON_STAGE == @CommonConstants.ON_STAGE.CLOSING_STAGE) {
+                        ////debugger;
+                        if (!ClosingStageValidationSubmit()) {
+                            reDisableInitiallyDisabledFields(initiallyDisabledFields, initiallyDisabledCheckboxes);
+                            hideLoader();
+
+                            return false;
+                        }
+
+                        return true;
+                    }
+
+                    break;
+
+                case "SentToRequester":
+                    if (model.ActionBy == @CommonConstants.ActionBy.RETURN_LEGAL && model.ON_STAGE == @CommonConstants.ON_STAGE.RETURN_LEGAL) {
+                        ////debugger;
+                        if (!RETURN_LEGALValidationSubmit()) {
+                            reDisableInitiallyDisabledFields(initiallyDisabledFields, initiallyDisabledCheckboxes);
+                            hideLoader();
+
+                            return false;
+                        }
+                        hideLoader();
+
+                        return true;
+                    }
+                    break;
+
+                case "save":
+                    if (model.ActionBy == @CommonConstants.ActionBy.INITIATOR && model.ON_STAGE == @CommonConstants.ON_STAGE.INITIATOR) {
+                        ////debugger;
+                        //if (!INITIATORValidationSubmit()) {
+                        //    reDisableInitiallyDisabledFields(initiallyDisabledFields, initiallyDisabledCheckboxes);
+                        //    return false;
+                        //}
+                        hideLoader();
+
+                        return true;
+                    }
+                    break;
+
+                case "SentToDeptHead":
+                    if (model.ActionBy == @CommonConstants.ActionBy.RETURN_LEGAL && model.ON_STAGE == @CommonConstants.ON_STAGE.RETURN_LEGAL) {
+                        //debugger;
+                        if (!RETURN_LEGALValidationSubmit()) {
+                            reDisableInitiallyDisabledFields(initiallyDisabledFields, initiallyDisabledCheckboxes);
+                            hideLoader();
+
+                            return false;
+                        }
+                        hideLoader();
+
+                        return true;
+                    }
+                    break;
+
+                case "sentbacktoRequester":
+                    debugger;
+                    if (model.ActionBy == @CommonConstants.ActionBy.RETURN_LEGAL && model.ON_STAGE == @CommonConstants.ON_STAGE.RETURN_LEGAL) {
+                        //debugger;
+                        if (!RETURN_LEGALSentBackValidationSubmit()) {
+                            reDisableInitiallyDisabledFields(initiallyDisabledFields, initiallyDisabledCheckboxes);
+                            hideLoader();
+
+                            return false;
+                        }
+                        hideLoader();
+
+                        return true;
+                    }
+                    else if (model.ActionBy == @CommonConstants.ActionBy.HOD && model.ON_STAGE == @CommonConstants.ON_STAGE.HOD) {
+                        ////debugger;
+                        if (!HODValidationSubmit()) {
+                            reDisableInitiallyDisabledFields(initiallyDisabledFields, initiallyDisabledCheckboxes);
+                            hideLoader();
+
+                            return false;
+                        }
+                        return true;
+                    }
+                    break;
+
+
+            }
+            hideLoader();
+
+            return true;
+
+            // Step 4: Function to re-disable the initially disabled fields and checkboxes
+            function reDisableInitiallyDisabledFields(fields, checkboxes) {
+                $(fields).prop('disabled', true);       // Re-disable input fields
+                $(checkboxes).prop('disabled', true);   // Re-disable checkboxes
+            }
+        });
+
+        if (parseInt(model.ActionBy) ==@CommonConstants.ActionBy.INITIATOR && model.ON_STAGE == @CommonConstants.ON_STAGE.INITIATOR) {
+
+            $("#btnSave").css("display", "").prop("disabled", false);
+
+            // DisableINITIATORFields();
+
+            /*$("#btnreview").hide();*/
+        }
+        else if (parseInt(model.ActionBy) ==@CommonConstants.ActionBy.HOD && model.ON_STAGE == @CommonConstants.ON_STAGE.HOD) {
+
+            DisableINITIATORFields();
+            $("#btnSubmit").prop("disabled", false);
+            /*$("#btnreview").hide();*/
+
+        }
+        else if (parseInt(model.ActionBy) ==@CommonConstants.ActionBy.LEGAL && model.ON_STAGE == @CommonConstants.ON_STAGE.LEGAL) {
+
+            DisableHODFields();
+            $("#btnSubmit").prop("disabled", false);
+            /* $("#btnreview").hide();*/
+
+        }
+        else if (parseInt(model.ActionBy) ==@CommonConstants.ActionBy.LEGAL_HOD && model.ON_STAGE == @CommonConstants.ON_STAGE.LEGAL_HOD) {
+
+            DisableLEGALFields();
+            $("#btnSubmit").prop("disabled", false);
+            /*$("#btnreview").hide();*/
+
+        } else if (parseInt(model.ActionBy) ==@CommonConstants.ActionBy.RETURN_LEGAL && model.ON_STAGE == @CommonConstants.ON_STAGE.RETURN_LEGAL) {
+
+            DisableLEGAL_HODFields();
+            //$("#btnSubmit").prop("disabled", false);
+            /*$("#btnSubmit").hide();*/
+
+        } else if (parseInt(model.ActionBy) ==@CommonConstants.ActionBy.INITIATOR && model.ON_STAGE == @CommonConstants.ON_STAGE.RETURN_TO_REQUESTER) {
+
+            DisableReturnLEGALFields();
+            $("#btnSubmit").prop("disabled", false);
+            /*$("#btnSubmit").hide();*/
+
+        } else if (parseInt(model.ActionBy) ==@CommonConstants.ActionBy.LEGAL && model.ON_STAGE == @CommonConstants.ON_STAGE.REQUESTVERIFIREDBYREQUESTER) {
+
+            DisableREQUESTVERIFIREDBYREQUESTERFields();
+            $("#btnSubmit").prop("disabled", false);
+            /*$("#btnSubmit").hide();*/
+
+        } else if (parseInt(model.ActionBy) ==@CommonConstants.ActionBy.DEPT_HEAD && model.ON_STAGE == @CommonConstants.ON_STAGE.DEPT_HEAD) {
+
+            DisableDEPT_HEADFields();
+            $("#btnSubmit").prop("disabled", false);
+            /*$("#btnSubmit").hide();*/
+
+        } else if (parseInt(model.ActionBy) ==@CommonConstants.ActionBy.LEGAL && model.ON_STAGE == @CommonConstants.ON_STAGE.REQUESTER_AND_LEGAL_TEAM) {
+
+            DisableClosingLegalFields();
+            $("#btnSubmit").prop("disabled", false);
+            /*$("#btnSubmit").hide();*/
+
+        }
+
+        else if (parseInt(model.ActionBy) ==@CommonConstants.ActionBy.LEGAL && model.ON_STAGE == @CommonConstants.ON_STAGE.CLOSING_STAGE) {
+
+            DisableFinalClosingLegalFields();
+            $("#btnSubmit").prop("disabled", false);
+            /*$("#btnSubmit").hide();*/
+
+        }
+        else {
+
+            DisableALLFields();
+
+        }
+
+        var model1 = @Html.Raw(Json.Encode(Model.fileDetails));
+        //debugger;
+        if (@Model.Status!= 13) {
+
+
+            if (model1 != null) {
+                $.each(model1, function (index, item) {
+
+                    // Check conditions for Supporting Documents (Type 2)
+                    if (item.RoleId == @CommonConstants.ActionBy.RETURN_LEGAL && item.ON_STAGE == @CommonConstants.ON_STAGE.RETURN_LEGAL) {
+                        var link = "@Url.Action("DownloadFile", "Home", new { filename = "FileNameReplaceStr" })";
+                        var newlink = link.replace("FileNameReplaceStr", item.FileName);
+                        console.log('item', item)
+                        var row = '<tr>' +
+                            '<td>' + item.FileName + '</td>' +
+                            '<td>' + item.FileSize + '</td>' +
+                            '<td>' + item.EmpName + '</td>' +
+                            '<td>' + item.Role + '</td>' +
+                            '<td style="display:none">' + item.Id + '</td>' +
+                            '<td>' +
+                            '<a href="' + newlink + '" target="_blank" class="btn btn-primary btn-sm ml-1">' +
+                            '<i class="fa fa-download"></i>' +
+                            '</a>' +
+                            '</td>' +
+                            '</tr>';
+                        $('#Documents tbody').append(row);
+
+                    }
+                });
+            }
+        }
+        else {
+
+            if (model1 != null) {
+                $.each(model1, function (index, item) {
+
+                    // Check conditions for Supporting Documents (Type 2)
+                    if (item.RoleId == @CommonConstants.ActionBy.RETURN_LEGAL && item.ON_STAGE == @CommonConstants.ON_STAGE.RETURN_LEGAL) {
+                        var link = "@Url.Action("DownloadFile", "Home", new { filename = "FileNameReplaceStr" })";
+                        var newlink = link.replace("FileNameReplaceStr", item.FileName);
+                        console.log('item', item)
+                        var row = '<tr>' +
+                            '<td>' + item.FileName + '</td>' +
+                            '<td>' + item.FileSize + '</td>' +
+                            '<td>' + item.EmpName + '</td>' +
+                            '<td>' + item.Role + '</td>' +
+                            '<td style="display:none">' + item.Id + '</td>' +
+                            '<td>' +
+                            '<a href="' + newlink + '" target="_blank" class="btn btn-primary btn-sm ml-1" style="margin: 6px;">' +
+                            '<i class="fa fa-download"></i>' +
+                            '</a>' +
+                            '<button type="button" class="btn btn-danger btn-sm ml-1 Legal-delete-file" data-id="' + item.Id + '" data-filename="' + item.FileName + '" data-requestid="' + item.RequestId + '">' +
+                            '<i class="fa fa-trash"></i>' +
+                            '</button>' +
+                            '</td>' +
+                            '</tr>';
+                        $('#Documents tbody').append(row);
+
+                    }
+                });
+            }
+        }
+
+        $(document).on('click', '.Legal-delete-file', function () {
+            var fileId = $(this).data('id');
+            var fileName = $(this).data('filename');
+            var requestId = $(this).data('requestid');
+            var row = $(this).closest('tr');
+
+            if (confirm("Are you sure you want to delete this file?")) {
+                $.ajax({
+                    url: '@Url.Action("DeleteFile", "Home")',
+                    type: 'POST',
+                    data: { id: fileId, fileName: fileName, RequestId: requestId },
+                    success: function (response) {
+                        if (response.success) {
+                            row.remove();
+                            toastr.success("File deleted successfully", "Success");
+                        } else {
+                            toastr.error("Failed to delete file", "Error");
+                        }
+                    },
+                    error: function () {
+                        toastr.error("An error occurred", "Error");
+                    }
+                });
+            }
+        });
+
+        $('#file-input-initiator').on('change', function () {
+            var fileName = this.files[0].name; // First file name
+            $(this).next('.custom-file-label').html(fileName); // Display file name in input
+        });
+
+        // Function to remove the file row
+        //function removeECPPreSuppChecklist(element) {
+        //    $(element).closest('tr').remove();
+        //}
+
+        $('#upload-button-initiator').on('click', function (e) {
+
+            e.preventDefault(); // Button form submit prevent karel
+
+            var files = $('#file-input-initiator')[0].files; // Files retrieve kele file input madhun
+            var tbody = $('#Documents-initiator tbody');
+
+            if (files.length === 0) {
+                alert('Please select files to upload.');
+                return;
+            }
+            //tbody.empty();
+
+            for (var i = 0; i < files.length; i++) {
+                var fileName = files[i].name;
+                var fileSize = files[i].size; // File size bytes madhe gheun
+
+                // File size la human-readable format madhe convert kele
+                var fileSizeFormatted = formatBytesECPPreChecklist(fileSize);
+
+                var row = `<tr data-file-index="${i}">
+               <td>${fileName}</td>
+               <td>${fileSizeFormatted}</td>
+               <td>${_userInfo.Name}</td>
+               <td>Initiator</td>
+               <td>
+                   <button type="button" class="btn btn-danger btn-sm btn-ECPPreSuppChecklist-remove-initiator">
+                       <i class="fa fa-trash"></i>
+                   </button>
+               </td>
+           </tr>`;
+                tbody.append(row);
+            }
+        });
+
+        $('#file-input-LegalTeam').on('change', function () {
+            var fileName = this.files[0].name; // First file name
+            $(this).next('.custom-file-label').html(fileName); // Display file name in input
+        });
+
+        // Function to remove the file row
+        //function removeECPPreSuppChecklist(element) {
+        //    $(element).closest('tr').remove();
+        //}
+
+        $('#upload-button-LegalTeam').on('click', function (e) {
+
+            e.preventDefault(); // Button form submit prevent karel
+
+            var files = $('#file-input-LegalTeam')[0].files; // Files retrieve kele file input madhun
+            var tbody = $('#Documents-LegalTeam tbody');
+
+            if (files.length === 0) {
+                alert('Please select files to upload.');
+                return;
+            }
+            //tbody.empty();
+
+            for (var i = 0; i < files.length; i++) {
+                var fileName = files[i].name;
+                var fileSize = files[i].size; // File size bytes madhe gheun
+
+                // File size la human-readable format madhe convert kele
+                var fileSizeFormatted = formatBytesECPPreChecklist(fileSize);
+
+                var row = `<tr data-file-index="${i}">
+          <td>${fileName}</td>
+          <td>${fileSizeFormatted}</td>
+          <td>${_userInfo.Name}</td>
+          <td>Legal Team</td>
+          <td>
+              <button type="button" class="btn btn-danger btn-sm btn-ECPPreSuppChecklist-remove-LegalTeam">
+                  <i class="fa fa-trash"></i>
+              </button>
+          </td>
+      </tr>`;
+                tbody.append(row);
+            }
+        });
+        ////
+
+
+        $('#file-input-LegalHOD').on('change', function () {
+            var fileName = this.files[0].name; // First file name
+            $(this).next('.custom-file-label').html(fileName); // Display file name in input
+        });
+
+        // Function to remove the file row
+        //function removeECPPreSuppChecklist(element) {
+        //    $(element).closest('tr').remove();
+        //}
+
+        $('#upload-button-LegalHOD').on('click', function (e) {
+
+            e.preventDefault(); // Button form submit prevent karel
+
+            var files = $('#file-input-LegalHOD')[0].files; // Files retrieve kele file input madhun
+            var tbody = $('#Documents-LegalHOD tbody');
+
+            if (files.length === 0) {
+                alert('Please select files to upload.');
+                return;
+            }
+            //tbody.empty();
+
+            for (var i = 0; i < files.length; i++) {
+                var fileName = files[i].name;
+                var fileSize = files[i].size; // File size bytes madhe gheun
+
+                // File size la human-readable format madhe convert kele
+                var fileSizeFormatted = formatBytesECPPreChecklist(fileSize);
+
+                var row = `<tr data-file-index="${i}">
+          <td>${fileName}</td>
+          <td>${fileSizeFormatted}</td>
+          <td>${_userInfo.Name}</td>
+          <td>Legal Team</td>
+          <td>
+              <button type="button" class="btn btn-danger btn-sm btn-ECPPreSuppChecklist-remove-LegalHOD">
+                  <i class="fa fa-trash"></i>
+              </button>
+          </td>
+      </tr>`;
+                tbody.append(row);
+            }
+        });
+
+
+
+        ///
+
+        $('#Documents-initiator').on('click', '.btn-ECPPreSuppChecklist-remove-initiator', function () {
+            //var fileNameToRemove = $(this).data('file');
+            //$(this).closest('tr').remove();
+            var row = $(this).closest('tr');
+            var fileIndex = row.data('file-index'); // Get the index of the file to remove
+            var input = $('#file-input-initiator')[0];
+
+            // Create a new DataTransfer object to hold the updated file list
+            var dataTransfer = new DataTransfer();
+            var files = input.files;
+
+            // Copy all files except the one being removed
+            for (var i = 0; i < files.length; i++) {
+                if (i !== fileIndex) {
+                    dataTransfer.items.add(files[i]);
+                }
+            }
+
+            // Update the input's files with the modified FileList
+            input.files = dataTransfer.files;
+
+            // Remove the file's row from the table
+            row.remove();
+        });
+
+        $('#Documents-LegalTeam').on('click', '.btn-ECPPreSuppChecklist-remove-LegalTeam', function () {
+            //var fileNameToRemove = $(this).data('file');
+            //$(this).closest('tr').remove();
+            var row = $(this).closest('tr');
+            var fileIndex = row.data('file-index'); // Get the index of the file to remove
+            var input = $('#file-input-LegalTeam')[0];
+
+            // Create a new DataTransfer object to hold the updated file list
+            var dataTransfer = new DataTransfer();
+            var files = input.files;
+
+            // Copy all files except the one being removed
+            for (var i = 0; i < files.length; i++) {
+                if (i !== fileIndex) {
+                    dataTransfer.items.add(files[i]);
+                }
+            }
+
+            // Update the input's files with the modified FileList
+            input.files = dataTransfer.files;
+
+            // Remove the file's row from the table
+            row.remove();
+        });
+
+        $('#Documents-LegalHOD').on('click', '.btn-ECPPreSuppChecklist-remove-LegalHOD', function () {
+            //var fileNameToRemove = $(this).data('file');
+            //$(this).closest('tr').remove();
+            var row = $(this).closest('tr');
+            var fileIndex = row.data('file-index'); // Get the index of the file to remove
+            var input = $('#file-input-LegalHOD')[0];
+
+            // Create a new DataTransfer object to hold the updated file list
+            var dataTransfer = new DataTransfer();
+            var files = input.files;
+
+            // Copy all files except the one being removed
+            for (var i = 0; i < files.length; i++) {
+                if (i !== fileIndex) {
+                    dataTransfer.items.add(files[i]);
+                }
+            }
+
+            // Update the input's files with the modified FileList
+            input.files = dataTransfer.files;
+
+            // Remove the file's row from the table
+            row.remove();
+        });
+
+        $('#Documents-initiator').on('click', '.btn-ECP-PRESupportingDocumentsFiles-remove_initi', function () {
+
+            var row = $(this).closest('tr');
+            var fileId = row.find('td:eq(4)').text();
+            var fileName = row.find('td:eq(0)').text();
+
+            $.ajax({
+                url: '@Url.Action("DeleteFile", "Home")',
+                type: 'POST',
+                data: { id: fileId, fileName: fileName, RequestId:@Model.RequestId },
+                success: function (response) {
+                    row.remove(); // Remove the row from the table
+                },
+                error: function (xhr, status, error) {
+                    // Handle error response
+                    console.log(error);
+                }
+            });
+        });
+
+        $('#Documents-LegalTeam').on('click', '.btn-ECP-PRESupportingDocumentsFiles-remove_LegalTeam', function () {
+
+            var row = $(this).closest('tr');
+            var fileId = row.find('td:eq(4)').text();
+            var fileName = row.find('td:eq(0)').text();
+
+            $.ajax({
+                url: '@Url.Action("DeleteFile", "Home")',
+                type: 'POST',
+                data: { id: fileId, fileName: fileName, RequestId:@Model.RequestId },
+                success: function (response) {
+                    row.remove(); // Remove the row from the table
+                },
+                error: function (xhr, status, error) {
+                    // Handle error response
+                    console.log(error);
+                }
+            });
+        });
+
+        $('#Documents-LegalHOD').on('click', '.btn-ECP-PRESupportingDocumentsFiles-remove_LegalHOD', function () {
+
+            var row = $(this).closest('tr');
+            var fileId = row.find('td:eq(4)').text();
+            var fileName = row.find('td:eq(0)').text();
+
+            $.ajax({
+                url: '@Url.Action("DeleteFile", "Home")',
+                type: 'POST',
+                data: { id: fileId, fileName: fileName, RequestId:@Model.RequestId },
+                success: function (response) {
+                    row.remove(); // Remove the row from the table
+                },
+                error: function (xhr, status, error) {
+                    // Handle error response
+                    console.log(error);
+                }
+            });
+        });
+
+
+
+        var model2 = @Html.Raw(Json.Encode(Model.fileDetails));
+
+        if (model2 != null) {
+            $.each(model2, function (index, item) {
+
+                // Check conditions for Supporting Documents (Type 2)
+                if (item.RoleId == @CommonConstants.ActionBy.INITIATOR && item.ON_STAGE == @CommonConstants.ON_STAGE.INITIATOR) {
+                    var link = "@Url.Action("DownloadFile", "Home", new { filename = "FileNameReplaceStr" })";
+                    var newlink = link.replace("FileNameReplaceStr", item.FileName);
+                    console.log('item', item)
+                    var row = '<tr data-id="' + item.Id + '">' +
+                        '<td>' + item.FileName + '</td>' +
+                        '<td>' + item.FileSize + '</td>' +
+                        '<td>' + item.EmpName + '</td>' +
+                        '<td>' + item.Role + '</td>' +
+                        '<td style="display:none">' + item.Id + '</td>' +
+                        '<td>' +
+                        '<a href="' + newlink + '" target="_blank" class="btn btn-primary btn-sm ">' +
+                        '<i class="fa fa-download"></i>' +
+                        '</a>' +
+                        '<button type="button" class="btn btn-danger btn-sm btn-remove btn-ECP-PRESupportingDocumentsFiles-remove_initi" style="margin-left: 8px;">' +
+                        '<i class="fa fa-trash"></i>' +
+                        '</button>' +
+                        '</td>' +
+                        '</tr>';
+                    $('#Documents-initiator tbody').append(row);
+                }
+            });
+        }
+
+        if (model2 != null) {
+            $.each(model2, function (index, item) {
+
+                // Check conditions for Supporting Documents (Type 2)
+                if (item.RoleId == @CommonConstants.ActionBy.LEGAL && item.ON_STAGE == @CommonConstants.ON_STAGE.LEGAL) {
+                    var link = "@Url.Action("DownloadFile", "Home", new { filename = "FileNameReplaceStr" })";
+                    var newlink = link.replace("FileNameReplaceStr", item.FileName);
+                    console.log('item', item)
+                    var row = '<tr data-id="' + item.Id + '">' +
+                        '<td>' + item.FileName + '</td>' +
+                        '<td>' + item.FileSize + '</td>' +
+                        '<td>' + item.EmpName + '</td>' +
+                        '<td>' + item.Role + '</td>' +
+                        '<td style="display:none">' + item.Id + '</td>' +
+                        '<td>' +
+                        '<a href="' + newlink + '" target="_blank" class="btn btn-primary btn-sm ">' +
+                        '<i class="fa fa-download"></i>' +
+                        '</a>' +
+                        '<button type="button" class="btn btn-danger btn-sm btn-remove btn-ECP-PRESupportingDocumentsFiles-remove_LegalTeam" style="margin-left: 8px;">' +
+                        '<i class="fa fa-trash"></i>' +
+                        '</button>' +
+                        '</td>' +
+                        '</tr>';
+                    $('#Documents-LegalTeam tbody').append(row);
+                }
+            });
+        }
+
+
+        if (model2 != null) {
+            $.each(model2, function (index, item) {
+
+                // Check conditions for Supporting Documents (Type 2)
+                if (item.RoleId == @CommonConstants.ActionBy.LEGAL_HOD && item.ON_STAGE == @CommonConstants.ON_STAGE.LEGAL_HOD  && item.TYPE == 0) {
+                    debugger;
+                    var link = "@Url.Action("DownloadFile", "Home", new { filename = "FileNameReplaceStr" })";
+                    var newlink = link.replace("FileNameReplaceStr", item.FileName);
+                    console.log('item', item)
+                    var row = '<tr data-id="' + item.Id + '">' +
+                        '<td>' + item.FileName + '</td>' +
+                        '<td>' + item.FileSize + '</td>' +
+                        '<td>' + item.EmpName + '</td>' +
+                        '<td>' + item.Role + '</td>' +
+                        '<td style="display:none">' + item.Id + '</td>' +
+                        '<td>' +
+                        '<a href="' + newlink + '" target="_blank" class="btn btn-primary btn-sm ">' +
+                        '<i class="fa fa-download"></i>' +
+                        '</a>' +
+                        '<button type="button" class="btn btn-danger btn-sm btn-remove btn-ECP-PRESupportingDocumentsFiles-remove_LegalHOD" style="margin-left: 8px;">' +
+                        '<i class="fa fa-trash"></i>' +
+                        '</button>' +
+                        '</td>' +
+                        '</tr>';
+                    $('#Documents-LegalHOD tbody').append(row);
+                }
+            });
+        }
+
+        if (model2 != null) {
+
+            $.each(model2, function (index, item) {
+                debugger;
+                // Check conditions for Supporting Documents (Type 2)
+                if (item.RoleId == @CommonConstants.ActionBy.LEGAL_HOD && item.ON_STAGE == @CommonConstants.ON_STAGE.LEGAL_HOD && item.TYPE == 1) {
+                    debugger;
+                    var link = "@Url.Action("DownloadFile", "Home", new { filename = "FileNameReplaceStr" })";
+                    var newlink = link.replace("FileNameReplaceStr", item.FileName);
+                    console.log('item', item)
+                    var row = '<tr data-id="' + item.Id + '">' +
+                        '<td>' + item.FileName + '</td>' +
+                        '<td>' + item.FileSize + '</td>' +
+                        '<td>' + item.EmpName + '</td>' +
+                        '<td>' + item.Role + '</td>' +
+                        '<td style="display:none">' + item.Id + '</td>' +
+                        '<td>' +
+                        '<a href="' + newlink + '" target="_blank" class="btn btn-primary btn-sm ">' +
+                        '<i class="fa fa-download"></i>' +
+                        '</a>' +
+                        '</td>' +
+                        '</tr>';
+                    $('#Documents-Query-LegalHOD tbody').append(row);
+                }
+            });
+        }
+
+        $('#file-input').on('change', function () {
+            var fileName = this.files[0].name; // First file name
+            $(this).next('.custom-file-label').html(fileName); // Display file name in input
+        });
+
+
+        $('#upload-button').on('click', function (e) {
+            e.preventDefault(); // Button form submit prevent karel
+            var files = $('#file-input')[0].files; // Files retrieve kele file input madhun
+            var tbody = $('#Documents tbody');
+
+            if (files.length === 0) {
+                alert('Please select files to upload.');
+                return;
+            }
+            //tbody.empty();
+
+            for (var i = 0; i < files.length; i++) {
+                var fileName = files[i].name;
+                var fileSize = files[i].size; // File size bytes madhe gheun
+                // File size la human-readable format madhe convert kele
+                var fileSizeFormatted = formatBytesECPPreChecklist(fileSize);
+
+                //var row = '<tr><td>' + fileName + '</td>' +
+                //    '<td>' + fileSizeFormatted + '</td>' +
+                //    '<td>' + _userInfo.Name + '</td>' +
+                //    '<td>' + 'LEGAL TEAM' + '</td>' +
+                //    '<td><button type="button" class="btn btn-danger btn-sm btn-ECPPreSuppChecklist-remove" onclick="removeECPPreSuppChecklist(this)"><i class="fa fa-trash"></i></button></td></tr>';
+                var row = `<tr data-file-index="${i}">
+                          <td>${fileName}</td>
+                          <td>${fileSizeFormatted}</td>
+                          <td>${_userInfo.Name}</td>
+                          <td>LEGAL TEAM</td>
+                          <td>
+                          <button type="button" class="btn btn-danger btn-sm btn-ECPPreSuppChecklist-remove">
+                          <i class="fa fa-trash"></i>
+                          </button>
+                          </td>
+                          </tr>`;
+                tbody.append(row);
+            }
+        });
+
+        // Function to remove the file row
+        function removeECPPreSuppChecklist(element) {
+            $(element).closest('tr').remove();
+        }
+
+        $('#Documents').on('click', '.btn-ECP-PRESupportingDocumentsFiles-remove', function () {
+
+            var row = $(this).closest('tr');
+            var fileId = row.find('td:eq(2)').text();
+            var fileName = row.find('td:eq(0)').text();
+
+            $.ajax({
+                url: '@Url.Action("DeleteFile", "Home")',
+                type: 'POST',
+                data: { id: fileId, fileName: fileName, RequestId:@Model.RequestId },
+                success: function (response) {
+                    row.remove(); // Remove the row from the table
+                },
+                error: function (xhr, status, error) {
+                    // Handle error response
+                    console.log(error);
+                }
+            });
+        });
+
+        $('#Documents').on('click', '.btn-ECPPreSuppChecklist-remove', function () {
+
+            //var fileNameToRemove = $(this).data('file');
+            //$(this).closest('tr').remove();
+            var row = $(this).closest('tr');
+            var fileIndex = row.data('file-index'); // Get the index of the file to remove
+            var input = $('#file-input')[0];
+
+            // Create a new DataTransfer object to hold the updated file list
+            var dataTransfer = new DataTransfer();
+            var files = input.files;
+
+            // Copy all files except the one being removed
+            for (var i = 0; i < files.length; i++) {
+                if (i !== fileIndex) {
+                    dataTransfer.items.add(files[i]);
+                }
+            }
+
+            // Update the input's files with the modified FileList
+            input.files = dataTransfer.files;
+
+            // Remove the file's row from the table
+            row.remove();
+        });
+
+
+        var model1 = @Html.Raw(Json.Encode(Model.fileDetails));
+
+        if (model1 != null) {
+            $.each(model1, function (index, item) {
+
+                // Check conditions for Supporting Documents (Type 2)
+                if (item.RoleId == @CommonConstants.ActionBy.DEPT_HEAD && item.ON_STAGE == @CommonConstants.ON_STAGE.DEPT_HEAD) {
+                    var link = "@Url.Action("DownloadFile", "Home", new { filename = "FileNameReplaceStr" })";
+                    var newlink = link.replace("FileNameReplaceStr", item.FileName);
+                    console.log('item', item)
+                    var row = '<tr>' +
+                        '<td>' + item.FileName + '</td>' +
+                        '<td>' + item.FileSize + '</td>' +
+                        '<td>' + item.EmpName + '</td>' +
+                        '<td>' + item.Role + '</td>' +
+                        '<td style="display:none">' + item.Id + '</td>' +
+                        '<td>' +
+                        '<a href="' + newlink + '" target="_blank" class="btn btn-primary btn-sm ml-1">' +
+                        '<i class="fa fa-download"></i>' +
+                        '</a>' +
+                        '</td>' +
+                        '</tr>';
+                    $('#Scan_Documents tbody').append(row);
+                }
+            });
+        }
+
+
+
+        $('#file-input_Scan').on('change', function () {
+            var fileName = this.files[0].name; // First file name
+            $(this).next('.custom-file-label').html(fileName); // Display file name in input
+        });
+
+
+
+        $('#upload-button_scan').on('click', function (e) {
+            e.preventDefault(); // Button form submit prevent karel
+
+            var files = $('#file-input_Scan')[0].files; // Files retrieve kele file input madhun
+            var tbody = $('#Scan_Documents tbody');
+
+            if (files.length === 0) {
+                alert('Please select files to upload.');
+                return;
+            }
+            tbody.empty();
+
+            for (var i = 0; i < files.length; i++) {
+                var fileName = files[i].name;
+                var fileSize = files[i].size; // File size bytes madhe gheun
+
+                // File size la human-readable format madhe convert kele
+                var fileSizeFormatted = formatBytesECPPreChecklist(fileSize);
+                ////debugger;
+                //var row = '<tr><td>' + fileName + '</td>' +
+                //          '<td>' + fileSizeFormatted + '</td>' +
+                //          '<td>' + _userInfo.Name + '</td>' +
+                //          '<td>' + 'DEPT_HEAD' + '</td>' +
+                //          '<td><button type="button" class="btn btn-danger btn-sm btn-ECPPreSuppChecklist-remove" onclick="removeECPPreSuppChecklist(this)"><i class="fa fa-trash"></i></button></td></tr>';
+                var row = `<tr data-file-index="${i}">
+                          <td>${fileName}</td>
+                          <td>${fileSizeFormatted}</td>
+                          <td>${_userInfo.Name}</td>
+                          <td>Authorised Signatory</td>
+                          <td>
+                          <button type="button" class="btn btn-danger btn-sm btn-ECPPreSuppChecklist-remove">
+                          <i class="fa fa-trash"></i>
+                          </button>
+                          </td>
+                          </tr>`
+                tbody.append(row);
+            }
+
+
+        });
+
+
+
+        // Function to remove the file row
+        function removeECPPreSuppChecklist(element) {
+            $(element).closest('tr').remove();
+        }
+
+
+        $('#Scan_Documents').on('click', '.btn-ECP-PRESupportingDocumentsFiles-remove', function () {
+            var row = $(this).closest('tr');
+            var fileId = row.find('td:eq(2)').text();
+            var fileName = row.find('td:eq(0)').text();
+
+            $.ajax({
+                url: '@Url.Action("DeleteFile", "Home")',
+                type: 'POST',
+                data: { id: fileId, fileName: fileName, RequestId:@Model.RequestId },
+                success: function (response) {
+                    row.remove(); // Remove the row from the table
+                },
+                error: function (xhr, status, error) {
+                    // Handle error response
+                    console.log(error);
+                }
+            });
+        });
+
+        $('#Scan_Documents').on('click', '.btn-ECPPreSuppChecklist-remove', function () {
+            //var fileNameToRemove = $(this).data('file');
+            //$(this).closest('tr').remove();
+            var row = $(this).closest('tr');
+            var fileIndex = row.data('file-index'); // Get the index of the file to remove
+            var input = $('#file-input_Scan')[0];
+
+            // Create a new DataTransfer object to hold the updated file list
+            var dataTransfer = new DataTransfer();
+            var files = input.files;
+
+            // Copy all files except the one being removed
+            for (var i = 0; i < files.length; i++) {
+                if (i !== fileIndex) {
+                    dataTransfer.items.add(files[i]);
+                }
+            }
+
+            // Update the input's files with the modified FileList
+            input.files = dataTransfer.files;
+
+            // Remove the file's row from the table
+            row.remove();
+        });
+
+
+        var model1 = @Html.Raw(Json.Encode(Model.fileDetails));
+
+        if (model1 != null) {
+            $.each(model1, function (index, item) {
+
+                // Check conditions for Supporting Documents (Type 2)
+                if (item.RoleId == @CommonConstants.ActionBy.LEGAL && item.ON_STAGE == @CommonConstants.ON_STAGE.REQUESTER_AND_LEGAL_TEAM) {
+                    var link = "@Url.Action("DownloadFile", "Home", new { filename = "FileNameReplaceStr" })";
+                    var newlink = link.replace("FileNameReplaceStr", item.FileName);
+                    console.log('item', item)
+                    var row = '<tr>' +
+                        '<td>' + item.FileName + '</td>' +
+                        '<td>' + item.FileSize + '</td>' +
+                        '<td>' + item.EmpName + '</td>' +
+                        '<td>' + item.Role + '</td>' +
+                        '<td style="display:none">' + item.Id + '</td>' +
+                        '<td>' +
+                        '<a href="' + newlink + '" target="_blank" class="btn btn-primary btn-sm ml-1">' +
+                        '<i class="fa fa-download"></i>' +
+                        '</a>' +
+                        '</td>' +
+                        '</tr>';
+                    $('#LegalScan_Documents tbody').append(row);
+
+                }
+            });
+        }
+
+
+
+        $('#file-input_LegalScan').on('change', function () {
+            var fileName = this.files[0].name; // First file name
+            $(this).next('.custom-file-label').html(fileName); // Display file name in input
+        });
+
+        $('#upload-button_LegalScan').on('click', function (e) {
+            e.preventDefault(); // Button form submit prevent karel
+
+            var files = $('#file-input_LegalScan')[0].files; // Files retrieve kele file input madhun
+            var tbody = $('#LegalScan_Documents tbody');
+
+            if (files.length === 0) {
+                alert('Please select files to upload.');
+                return;
+            }
+            tbody.empty();
+
+            for (var i = 0; i < files.length; i++) {
+                var fileName = files[i].name;
+                var fileSize = files[i].size; // File size bytes madhe gheun
+
+                // File size la human-readable format madhe convert kele
+                var fileSizeFormatted = formatBytesECPPreChecklist(fileSize);
+                ////debugger;
+                //var row = '<tr><td>' + fileName + '</td>' +
+
+                //    '<td>' + fileSizeFormatted + '</td>' +
+                //    '<td>' + _userInfo.Name + '</td>' +
+                //    '<td>' + 'DEPT_HEAD' + '</td>' +
+                //    '<td><button type="button" class="btn btn-danger btn-sm btn-ECPPreSuppChecklist-remove" onclick="removeECPPreSuppChecklist(this)"><i class="fa fa-trash"></i></button></td></tr>';
+                var row = `<tr data-file-index="${i}">
+                          <td>${fileName}</td>
+                          <td>${fileSizeFormatted}</td>
+                          <td>${_userInfo.Name}</td>
+                          <td>LEGAL TEAM</td>
+                          <td>
+                          <button type="button" class="btn btn-danger btn-sm btn-ECPPreSuppChecklist-remove">
+                          <i class="fa fa-trash"></i>
+                          </button>
+                          </td>
+                          </tr>`
+                tbody.append(row);
+            }
+        });
+
+
+
+        // Function to remove the file row
+        function removeECPPreSuppChecklist(element) {
+            $(element).closest('tr').remove();
+        }
+
+
+        $('#LegalScan_Documents').on('click', '.btn-ECP-PRESupportingDocumentsFiles-remove', function () {
+            var row = $(this).closest('tr');
+            var fileId = row.find('td:eq(2)').text();
+            var fileName = row.find('td:eq(0)').text();
+
+            $.ajax({
+                url: '@Url.Action("DeleteFile", "Home")',
+                type: 'POST',
+                data: { id: fileId, fileName: fileName, RequestId:@Model.RequestId },
+                success: function (response) {
+                    row.remove(); // Remove the row from the table
+                },
+                error: function (xhr, status, error) {
+                    // Handle error response
+                    console.log(error);
+                }
+            });
+        });
+
+
+        $('#LegalScan_Documents').on('click', '.btn-ECPPreSuppChecklist-remove', function () {
+
+            //var fileNameToRemove = $(this).data('file');
+            //$(this).closest('tr').remove();
+            var row = $(this).closest('tr');
+            var fileindex = row.data('file-index'); // get the index of the file to remove
+            /* var input = $('#file-input_scan')[0];*/
+            var input = $('#file-input_LegalScan')[0]; // Use the correct ID here
+            if (!input || !input.files) {
+                alert('File input not found or no files selected.');
+                return;
+            }
+
+            // create a new datatransfer object to hold the updated file list
+            var dataTransfer = new DataTransfer();
+            var files = input.files;
+
+            // copy all files except the one being removed
+            for (var i = 0; i < files.length; i++) {
+                if (i !== fileindex) {
+                    dataTransfer.items.add(files[i]);
+                }
+            }
+
+            // update the input's files with the modified filelist
+            input.files = dataTransfer.files;
+
+            // remove the file's row from the table
+            row.remove();
+        });
+
+        if ((model.ON_STAGE === @CommonConstants.ON_STAGE.INITIATOR && model.Status === @CommonConstants.STATUS_BY.QUERY_TO_REQUESTER) || (model.ON_STAGE === @CommonConstants.ON_STAGE.INITIATOR && model.Status === @CommonConstants.STATUS_BY.INITIATOR)) {
+            $(".btn-ECP-PRESupportingDocumentsFiles-remove_initi").css("display", "inline-block");
+        } else {
+            $(".btn-ECP-PRESupportingDocumentsFiles-remove_initi").css("display", "none");
+        }
+
+
+        if (model.ON_STAGE === @CommonConstants.ON_STAGE.LEGAL && (model.Status === @CommonConstants.STATUS_BY.LEGAL || model.Status === @CommonConstants.STATUS_BY.QUERY_TO_LEGALTEAM)) {
+            $(".btn-ECP-PRESupportingDocumentsFiles-remove_LegalTeam").css("display", "inline-block");
+        } else {
+            $(".btn-ECP-PRESupportingDocumentsFiles-remove_LegalTeam").css("display", "none");
+        }
+
+    });
+
+
+    $("#Name").autocomplete({
+    minLength: 3, // Minimum characters required before triggering autocomplete
+    source: function (request, response) {
+        $(this).removeClass("ui-autocomplete-loading"); // Ensure the loading class is removed
+
+        // Ensure that `request.term` is not null or undefined before proceeding
+        var searchTerm = request.term;
+        if (searchTerm && typeof searchTerm === 'string') {
+            searchTerm = searchTerm
+                .toLowerCase()
+                .replace(/(^\w{1})|(\s{1}\w{1})/g, match => match.toUpperCase());
+        }
+
+        $.ajax({
+            url: '@Url.Action("GetReportingManagerDetails", "Home")', // URL for the AJAX request
+            type: "POST", // HTTP method
+            dataType: "json", // Response type
+            data: {
+                // Send EmployeeName with proper formatting (capitalize first letter of each word)
+                EmployeeName: searchTerm
+            },
+            success: function (data) {
+                if (data && data.IsSuccess) {
+                    const obj = JSON.parse(data.sData); // Parse the string data into JSON
+                    response($.map(obj, function (item) {
+                        return {
+                            label: item.EmpName,  // Display employee name
+                            value: item.DomainId, // Domain ID (used in hidden field)
+                            email: item.EmailId,  // Email ID (used in hidden field)
+                            mgrDomainId: item.RptManagerDomain,
+                            mgrEmail: item.MgrMailId,
+                            mgrName: item.MgrName,
+                            Designation: item.Designation
+                        };
+                    }));
+                } else {
+                    response([]); // If no success, send an empty array (no suggestions)
+                }
+            },
+            error: function () {
+                response([]); // Handle errors by returning an empty array
+            }
+        });
+    },
+    open: function () {
+        $(this).removeClass("ui-corner-all").addClass("ui-corner-top"); // Style adjustment
+    },
+    close: function () {
+        $(this).removeClass("ui-corner-top").addClass("ui-corner-all"); // Style adjustment
+    },
+    select: function (event, ui) {
+        // On selection, display the employee name and domain ID
+        $(this).val(ui.item.label + " (" + ui.item.value + ")");
+
+        // Set hidden field with selected email ID
+        $("#Name").val(ui.item.label);
+        $("#BEHALF_REQUESTER_DOMAIN_ID").val(ui.item.value);
+        $("#BEHALF_REQUESTER_EMAILID").val(ui.item.email);
+        $("#HODName").val(ui.item.mgrName);
+        $("#HODDomainId").val(ui.item.mgrDomainId);
+        $("#HODMailId").val(ui.item.mgrEmail);
+        $("#Designation").val(ui.item.Designation);
+        return false; // Prevent default behavior
+    }
+    });
+
+    $("#HODName").autocomplete({
+    minLength: 3, // Minimum characters required before triggering autocomplete
+    source: function (request, response) {
+        $(this).removeClass("ui-autocomplete-loading"); // Ensure the loading class is removed
+
+        // Ensure that `request.term` is not null or undefined before proceeding
+        var searchTerm = request.term;
+        if (searchTerm && typeof searchTerm === 'string') {
+            searchTerm = searchTerm
+                .toLowerCase()
+                .replace(/(^\w{1})|(\s{1}\w{1})/g, match => match.toUpperCase());
+        }
+
+        $.ajax({
+            url: '@Url.Action("GetReportingManagerDetails", "Home")', // URL for the AJAX request
+            type: "POST", // HTTP method
+            dataType: "json", // Response type
+            data: {
+                // Send EmployeeName with proper formatting (capitalize first letter of each word)
+                EmployeeName: searchTerm
+            },
+            success: function (data) {
+                if (data && data.IsSuccess) {
+                    const obj = JSON.parse(data.sData); // Parse the string data into JSON
+                    response($.map(obj, function (item) {
+                        return {
+                            label: item.EmpName,  // Display employee name
+                            value: item.DomainId, // Domain ID (used in hidden field)
+                            email: item.EmailId   // Email ID (used in hidden field)
+                        };
+                    }));
+                } else {
+                    response([]); // If no success, send an empty array (no suggestions)
+                }
+            },
+            error: function () {
+                response([]); // Handle errors by returning an empty array
+            }
+        });
+    },
+    open: function () {
+        $(this).removeClass("ui-corner-all").addClass("ui-corner-top"); // Style adjustment
+    },
+    close: function () {
+        $(this).removeClass("ui-corner-top").addClass("ui-corner-all"); // Style adjustment
+    },
+    select: function (event, ui) {
+        // On selection, display the employee name and domain ID
+        $(this).val(ui.item.label + " (" + ui.item.value + ")");
+
+        // Set hidden field with selected email ID
+        $("#HODName").val(ui.item.label);
+        $("#HODDomainId").val(ui.item.value);
+        $("#HODMailId").val(ui.item.email);
+
+        return false; // Prevent default behavior
+    }
+});
+
+    $("#AuthorisedSignatoryName").autocomplete({
+        minLength: 3, // Minimum characters required before triggering autocomplete
+        source: function (request, response) {
+            $(this).removeClass("ui-autocomplete-loading"); // Ensure the loading class is removed
+
+            // Ensure that `request.term` is not null or undefined before proceeding
+            var searchTerm = request.term;
+            if (searchTerm && typeof searchTerm === 'string') {
+                searchTerm = searchTerm
+                    .toLowerCase()
+                    .replace(/(^\w{1})|(\s{1}\w{1})/g, match => match.toUpperCase());
+            }
+
+            $.ajax({
+                url: '@Url.Action("GetReportingManagerDetails", "Home")', // URL for the AJAX request
+                type: "POST", // HTTP method
+                dataType: "json", // Response type
+                data: {
+                    // Send EmployeeName with proper formatting (capitalize first letter of each word)
+                    EmployeeName: searchTerm
+                },
+                success: function (data) {
+                    if (data && data.IsSuccess) {
+                        const obj = JSON.parse(data.sData); // Parse the string data into JSON
+                        response($.map(obj, function (item) {
+                            return {
+                                label: item.EmpName,  // Display employee name
+                                value: item.DomainId, // Domain ID (used in hidden field)
+                                email: item.EmailId
+                            };
+                        }));
+                    } else {
+                        response([]); // If no success, send an empty array (no suggestions)
+                    }
+                },
+                error: function () {
+                    response([]); // Handle errors by returning an empty array
+                }
+            });
+        },
+        open: function () {
+            $(this).removeClass("ui-corner-all").addClass("ui-corner-top"); // Style adjustment
+        },
+        close: function () {
+            $(this).removeClass("ui-corner-top").addClass("ui-corner-all"); // Style adjustment
+        },
+        select: function (event, ui) {
+            // On selection, display the employee name and domain ID
+            $(this).val(ui.item.label + " (" + ui.item.value + ")");
+            debugger;
+            // Set hidden field with selected email ID
+            $("#AuthorisedSignatoryName").val(ui.item.label);
+            $("#AuthorisedSignatoryDomainId").val(ui.item.value);
+            $("#AuthorisedSignatoryEmailId").val(ui.item.email);
+
+
+            return false; // Prevent default behavior
+
+        }
+
+    });
+
+    $("#AuthorisedSignatoryPAName").autocomplete({
+        minLength: 3, // Minimum characters required before triggering autocomplete
+        source: function (request, response) {
+            $(this).removeClass("ui-autocomplete-loading"); // Ensure the loading class is removed
+
+            // Ensure that `request.term` is not null or undefined before proceeding
+            var searchTerm = request.term;
+            if (searchTerm && typeof searchTerm === 'string') {
+                searchTerm = searchTerm
+                    .toLowerCase()
+                    .replace(/(^\w{1})|(\s{1}\w{1})/g, match => match.toUpperCase());
+            }
+
+            $.ajax({
+                url: '@Url.Action("GetReportingManagerDetails", "Home")', // URL for the AJAX request
+                type: "POST", // HTTP method
+                dataType: "json", // Response type
+                data: {
+                    // Send EmployeeName with proper formatting (capitalize first letter of each word)
+                    EmployeeName: searchTerm
+                },
+                success: function (data) {
+                    if (data && data.IsSuccess) {
+                        const obj = JSON.parse(data.sData); // Parse the string data into JSON
+                        response($.map(obj, function (item) {
+                            return {
+                                label: item.EmpName,  // Display employee name
+                                value: item.DomainId, // Domain ID (used in hidden field)
+                                email: item.EmailId   // Email ID (used in hidden field)
+                            };
+                        }));
+                    } else {
+                        response([]); // If no success, send an empty array (no suggestions)
+                    }
+                },
+                error: function () {
+                    response([]); // Handle errors by returning an empty array
+                }
+            });
+        },
+        open: function () {
+            $(this).removeClass("ui-corner-all").addClass("ui-corner-top"); // Style adjustment
+        },
+        close: function () {
+            $(this).removeClass("ui-corner-top").addClass("ui-corner-all"); // Style adjustment
+        },
+        select: function (event, ui) {
+            // On selection, display the employee name and domain ID
+            $(this).val(ui.item.label + " (" + ui.item.value + ")");
+
+            // Set hidden field with selected email ID
+            $("#AuthorisedSignatoryPAName").val(ui.item.label);
+            $("#AuthorisedSignatoryPADomainId").val(ui.item.value);
+            $("#AuthorisedSignatoryPAEmailId").val(ui.item.email);
+
+            return false; // Prevent default behavior
+        }
+    });
+
+    function INITIATORValidationSubmit() {
+        ////debugger;
+        // Validate Name of Authority Holder
+        var Name = $("#Name").val();
+        if (!Name) {
+            toastr.warning("Please Select the Name of Authority Holder", "Warning");
+            return false;
+        }
+
+        var BEHALF_REQUESTER_DOMAIN_ID = $("#BEHALF_REQUESTER_DOMAIN_ID").val();
+        if (!BEHALF_REQUESTER_DOMAIN_ID) {
+            toastr.warning("Please Select the Name of Authority Holder", "Warning");
+            return false;
+        }
+
+        var FathersName = $("#FathersName").val();
+        if (!FathersName) {
+            toastr.warning("Please enter the Fathers Name", "Warning");
+            return false;
+        }
+
+        // Validate Address of Authority Holder
+        var Address = $("#Address").val();
+        if (!Address) {
+            toastr.warning("Please enter the Address of Authority Holder", "Warning");
+            return false;
+        }
+
+        // Validate Designation
+        var Designation = $("#Designation").val();
+        if (!Designation) {
+            toastr.warning("Please enter the Designation", "Warning");
+            return false;
+        }
+
+        // Validate Entity
+        var Entity = $("#Entity").val();
+        if (!Entity) {
+            toastr.warning("Please select an Entity", "Warning");
+            return false;
+        }
+        if (Entity === "5000") {
+
+            var AdminOthersCompanyDetails = $("#OthersCompanyDetails").val();
+            if (!AdminOthersCompanyDetails) {
+                toastr.warning("Please select an Others Company Details", "Warning");
+                return false;
+            }
+        }
+
+
+
+        // Validate HOD Name
+        var HODName = $("#HODName").val();
+        if (!HODName) {
+            toastr.warning("Please Select the HOD Name of the Authority Holder", "Warning");
+            return false;
+        }
+
+        var HODDomainId = $("#HODDomainId").val();
+        if (!HODDomainId) {
+            toastr.warning("Please Select the HOD Name of the Authority Holder", "Warning");
+            return false;
+        }
+        var TermOfPOA = $("#TermOfPOA").val();
+        if (!TermOfPOA) {
+            toastr.warning("Please enter Term of the POA", "Warning");
+
+            return false;
+        }
+
+        // Check if either #POA_Yes or #POA_No is selected
+        var RenewalOrNew = $("#RenewalOrNewYes").is(":checked") || $("#RenewalOrNewNo").is(":checked");
+
+        if (!RenewalOrNew) {
+            toastr.warning("Please select Renewal or New POA ", "Warning");
+
+            return false;
+        }
+
+        var SpecificOrGeneral = $("#Specific").is(":checked") || $("#General").is(":checked");
+        if (!SpecificOrGeneral) {
+            toastr.warning("Please select  Specific  ", "Warning");
+
+            return false;
+        }
+
+        var DocumentType = $("#POA").is(":checked") || $("#AL").is(":checked");
+        if (!DocumentType) {
+            toastr.warning("Please select  DocumentType  ", "Warning");
+
+            return false;
+        }
+
+        // Check if either #POA_Yes or #POA_No is selected
+        var existingPOA = $("#POA_Yes").is(":checked") || $("#POA_No").is(":checked");
+
+        // If neither #POA_Yes nor #POA_No is selected, show a warning
+        if (!existingPOA) {
+            toastr.warning("Please select an option for Existing POA", "Warning");
+            return false; // Prevent form submission
+        }
+
+        if ($("#POA_Yes").is(":checked")) {
+
+            var ExstingPOATypeDetails = $("#ExstingPOATypeDetails").val();
+            if (!ExstingPOATypeDetails) {
+                toastr.warning("Please enter Existing POA Details ", "Warning");
+
+                return false;
+            }
+
+        }
+
+
+
+
+        var SubjectMatter = $("#SubjectMatter").val();
+        if (!SubjectMatter) {
+            toastr.warning("Please enter Subject Matter ", "Warning");
+
+            return false;
+        }
+        var ReasonForIssuance = $("#ReasonForIssuance").val();
+        if (!ReasonForIssuance) {
+            toastr.warning("Please enter Reason for Issuance", "Warning");
+
+            return false;
+        }
+
+        var ResponseToQuery = $("#QueryToInitiatorRemark").val();
+        if (ResponseToQuery) { // Check if the value is not null or empty
+            ResponseToQuery = $("#ResponseToQuery").val();
+            if (!ResponseToQuery) { // Validate ResponseToQuery field
+                toastr.warning("Please enter Response To Query", "Warning");
+                return false;
+            }
+        }
+
+
+        //var QueryToInitiatorRemark = $("#QueryToInitiatorRemark").val();
+        //if (!QueryToInitiatorRemark) {
+        //    toastr.warning("Please enter Query To Initiator Remark", "Warning");
+
+        //    return false;
+        //}
+
+
+
+        return true;
+    }
+
+    function HODValidationSubmit() {
+
+        // Validate Name of Authority Holder
+        var Name = $("#Name").val();
+        if (!Name) {
+            toastr.warning("Please enter the Name of Authority Holder", "Warning");
+            return false;
+        }
+
+        // Validate Address of Authority Holder
+        var Address = $("#Address").val();
+        if (!Address) {
+            toastr.warning("Please enter the Address of Authority Holder", "Warning");
+            return false;
+        }
+
+        // Validate Designation
+        var Designation = $("#Designation").val();
+        if (!Designation) {
+            toastr.warning("Please enter the Designation", "Warning");
+            return false;
+        }
+
+        // Validate Entity
+        var Entity = $("#Entity").val();
+        if (!Entity) {
+            toastr.warning("Please select an Entity", "Warning");
+            return false;
+        }
+
+        // Validate HOD Name
+        var HODName = $("#HODName").val();
+        if (!HODName) {
+            toastr.warning("Please enter the HOD Name of the Authority Holder", "Warning");
+            return false;
+        }
+        var TermOfPOA = $("#TermOfPOA").val();
+        if (!TermOfPOA) {
+            toastr.warning("Please enter Term of the POA", "Warning");
+
+            return false;
+        }
+
+        // Check if either #POA_Yes or #POA_No is selected
+        var RenewalOrNew = $("#RenewalOrNewYes").is(":checked") || $("#RenewalOrNewNo").is(":checked");
+
+        if (!RenewalOrNew) {
+            toastr.warning("Please select Renewal or New POA ", "Warning");
+
+            return false;
+        }
+
+        //var SpecificOrGeneral = $("#Specific").is(":checked") || $("#General").is(":checked");
+        //if (!SpecificOrGeneral) {
+        //    toastr.warning("Please select  Specific ", "Warning");
+
+        //    return false;
+        //}
+        if (!$("#Specific").is(":checked")) {
+            toastr.warning("Please select Specific", "Warning");
+            return false;
+        }
+
+        var DocumentType = $("#POA").is(":checked") || $("#AL").is(":checked");
+        if (!DocumentType) {
+            toastr.warning("Please select  DocumentType  ", "Warning");
+
+            return false;
+        }
+
+        // Check if either #POA_Yes or #POA_No is selected
+        var existingPOA = $("#POA_Yes").is(":checked") || $("#POA_No").is(":checked");
+
+        // If neither #POA_Yes nor #POA_No is selected, show a warning
+        if (!existingPOA) {
+            toastr.warning("Please select an option for Existing POA", "Warning");
+            return false; // Prevent form submission
+        }
+        if ($("#POA_Yes").is(":checked")) {
+
+            var ExstingPOATypeDetails = $("#ExstingPOATypeDetails").val();
+            if (!ExstingPOATypeDetails) {
+                toastr.warning("Please enter Existing POA Details ", "Warning");
+
+                return false;
+            }
+
+        }
+
+        var SubjectMatter = $("#SubjectMatter").val();
+        if (!SubjectMatter) {
+            toastr.warning("Please enter Subject Matter ", "Warning");
+
+            return false;
+        }
+
+        var ReasonForIssuance = $("#ReasonForIssuance").val();
+        if (!ReasonForIssuance) {
+            toastr.warning("Please enter Reason for Issuance", "Warning");
+
+            return false;
+        }
+
+
+        var HODSTATUS = $("#HODSTATUS").val();
+        if (!HODSTATUS) {
+            toastr.warning("Please select Status", "Warning");
+
+            return false;
+        }
+
+        var HOD_COMMENT = $("#HOD_COMMENT").val();
+        if (!HOD_COMMENT) {
+            toastr.warning("Please enter Approve/Resend Comment ", "Warning");
+
+            return false;
+        }
+
+        return true;
+
+    }
+    function LEGALValidationSubmit() {
+
+        var LEGALSTATUS = $("#LEGALSTATUS").val();
+        if (!LEGALSTATUS) {
+            toastr.warning("Please select Status", "Warning");
+
+            return false;
+        }
+
+        var LEGAL_COMMENT = $("#LEGAL_COMMENT").val();
+        if (!LEGAL_COMMENT) {
+            toastr.warning("Please enter Approve/Resend Comment ", "Warning");
+
+            return false;
+        }
+
+        return true;
+
+    }
+
+    function LEGALHODValidationSubmit() {
+
+        var LEGALHODSTATUS = $("#LEGALHODSTATUS").val();
+        if (!LEGALHODSTATUS) {
+            toastr.warning("Please select Status", "Warning");
+            return false;
+        }
+
+        var LEGALHOD_COMMENT = $("#LEGALHOD_COMMENT").val();
+        if (!LEGALHOD_COMMENT) {
+            toastr.warning("Please enter Approve/Resend Comment ", "Warning");
+
+            return false;
+        }
+
+        return true;
+
+    }
+
+    function RETURN_LEGALValidationSubmit() {
+
+        var AuthorisedSignatoryName = $("#AuthorisedSignatoryName").val();
+        if (!AuthorisedSignatoryName) {
+            toastr.warning("Please Select Authorised Signatory Name ", "Warning");
+            return false;
+        }
+
+        var AuthorisedSignatoryEmailId = $("#AuthorisedSignatoryEmailId").val();
+        if (!AuthorisedSignatoryEmailId) {
+            toastr.warning("Please Select Authorised Signatory Name  ", "Warning");
+            return false;
+        }
+        var ExpiryDate = $("#ExpiryDate").val();
+        if (!ExpiryDate) {
+            toastr.warning("Please Select Expiry Date ", "Warning");
+            return false;
+        }
+
+
+        var fileRows = $('#Documents tbody tr'); // Select all rows in the table body
+        if (fileRows.length === 0) {
+            toastr.warning("Please upload at least one file.", "Warning");
+            return false; // Prevent form submission or further actions
+        }
+
+        //var fileInput = $('#Documents')[0];
+        //if (fileInput.files.length === 0) {
+        //    toastr.warning("Please select a file to upload", "Warning");
+        //    return false;
+        //}
+
+        var ClosingRemark = $("#ClosingRemark").val();
+        if (!ClosingRemark) {
+            toastr.warning("Please enter Comment ", "Warning");
+            return false;
+        }
+
+        @*if (@(Model.DeptHead_Query_LegalTeam != null && Model.DeptHead_Query_LegalTeam != "" ? "true" : "false")) {
+
+            var LegalTeam_Response_DeptHead = $("#LegalTeam_Response_DeptHead").val();
+            if (!LegalTeam_Response_DeptHead) {
+                toastr.warning("Please enter Response To Query ", "Warning");
+                return false;
+            }
+        }*@
+
+        return true;
+
+    }
+
+    function RETURN_LEGALSentBackValidationSubmit() {
+
+
+        var ClosingRemark = $("#ClosingRemark").val();
+        if (!ClosingRemark) {
+            toastr.warning("Please enter Comment ", "Warning");
+            return false;
+        }
+
+        return true;
+
+    }
+
+    function REQUESTVERIFIREDBYREQUESTER_ValidationSubmit() {
+
+
+
+        var SENTTODEPTHEADCOM = $("#SENTTODEPTHEADCOM").val();
+        if (!SENTTODEPTHEADCOM) {
+            toastr.warning("Please enter Sent To Authorised Signatory Comment ", "Warning");
+            return false;
+        }
+
+        return true;
+
+    }
+
+    function RETURN_REQUESTER_ValidationSubmit() {
+
+        var ClosingRemark = $("#RequesterVerifyComment").val();
+        if (!ClosingRemark) {
+            toastr.warning("Please enter Comment ", "Warning");
+            return false;
+        }
+
+        return true;
+
+    }
+
+    function DEPT_HEAD_ValidationSubmit() {
+
+        //var deptheadstatus_forapp = $("#deptheadstatus_forapp").val();
+        //if (!deptheadstatus_forapp) {
+        //    toastr.warning("Please Select Approvar Status ", "Warning");
+        //    return false;
+        //}
+
+
+        var fileRows = $('#Scan_Documents tbody tr'); // Select all rows in the table body
+        if (fileRows.length === 0) {
+            toastr.warning("Please upload at least one file.", "Warning");
+            return false; // Prevent form submission or further actions
+        }
+
+        //var fileInput = $('#Documents')[0];
+        //if (fileInput.files.length === 0) {
+        //    toastr.warning("Please select a file to upload", "Warning");
+        //    return false;
+        //}
+
+        var DEPTHeadClosingRemark = $("#DEPTHeadClosingRemark").val();
+        if (!DEPTHeadClosingRemark) {
+            toastr.warning("Please enter Comment ", "Warning");
+            return false;
+        }
+
+
+
+        return true;
+
+    }
+
+    function Return_Requester_Legal_ValidationSubmit() {
+
+        var ClosingRemark = $("#LegalTeamClosingRemark").val();
+        if (!ClosingRemark) {
+            toastr.warning("Please enter Comment ", "Warning");
+            return false;
+        }
+
+
+
+        return true;
+
+    }
+
+    function ClosingStageValidationSubmit() {
+
+        var isSurrendered = $("#isSurrendered").val();
+        if (!isSurrendered) {
+            toastr.warning("Please Select POA/AL is Surrendered", "Warning");
+            return false;
+        }
+
+
+
+        var isSurrendered = $("#isSurrendered").is(":checked");
+
+        if (!isSurrendered) {
+            toastr.warning("Please confirm if POA/AL is surrendered", "Warning");
+            return false;
+        }
+
+        return true;
+
+    }
+
+    function DisableINITIATORFields() {
+        $("#SubjectMatter").prop("disabled", true);
+        $("#ExistingPOA").prop("disabled", true);
+        $("#RenewalOrNew").prop("disabled", true);
+        $("#SpecificOrGeneral").prop("disabled", true);
+        $("#TermOfPOA").prop("disabled", true);
+        $("#ReasonForIssuance").prop("disabled", true);
+        $("#ResponseToQuery").prop("disabled", true);
+        $("#QueryToInitiatorRemark").prop("disabled", true);
+        $("#POAType").prop("disabled", true);
+        $("#btnSubmit").prop("disabled", true);
+        $("#btnreview").hide();
+        $("#Entity").prop("disabled", true);
+        $("#Name").prop("disabled", true);
+        $("#FathersName").prop("disabled", true);
+        $("#Address").prop("disabled", true);
+        $("#Designation").prop("disabled", true);
+        $("#HODName").prop("disabled", true);
+        $(".radio").prop("disabled", true);
+        $("#OthersCompanyDetails").prop("disabled", true);
+        $("#ExstingPOATypeDetails").prop("disabled", true);
+        $("#upload-button-initiator").prop("disabled", true);
+        $("#file-input-initiator").prop("disabled", true);
+        //$("#btnsentbacktoRequester").css("display", "").prop("disabled", false);
+
+
+    }
+
+    function DisableHODFields() {
+        $("#SubjectMatter").prop("disabled", true);
+        $("#ExistingPOA").prop("disabled", true);
+        $("#RenewalOrNew").prop("disabled", true);
+        $("#SpecificOrGeneral").prop("disabled", true);
+        $("#TermOfPOA").prop("disabled", true);
+        $("#ReasonForIssuance").prop("disabled", true);
+        $("#ResponseToQuery").prop("disabled", true);
+        $("#QueryToInitiatorRemark").prop("disabled", true);
+        $("#POAType").prop("disabled", true);
+        $("#HODSTATUS").prop("disabled", true);
+        $("#HOD_COMMENT").prop("disabled", true);
+        $("#btnSubmit").prop("disabled", true);
+        $("#upload-button-initiator").prop("disabled", true);
+        $("#file-input-initiator").prop("disabled", true);
+        $("#Name").prop("disabled", true);
+        $("#Address").prop("disabled", true);
+        $("#FathersName").prop("disabled", true);
+        $("#Designation").prop("disabled", true);
+        $("#HODName").prop("disabled", true);
+        $(".radio").prop("disabled", true);
+        $("#Entity").prop("disabled", true);
+        $("#OthersCompanyDetails").prop("disabled", true);
+        $("#ExstingPOATypeDetails").prop("disabled", true);
+
+
+    }
+
+    function DisableLEGALFields() {
+
+        $("#SubjectMatter").prop("disabled", true);
+        $("#ExistingPOA").prop("disabled", true);
+        $("#RenewalOrNew").prop("disabled", true);
+        $("#SpecificOrGeneral").prop("disabled", true);
+        $("#TermOfPOA").prop("disabled", true);
+        $("#ReasonForIssuance").prop("disabled", true);
+        $("#ResponseToQuery").prop("disabled", true);
+        $("#QueryToInitiatorRemark").prop("disabled", true);
+        $("#POAType").prop("disabled", true);
+        $("#HODSTATUS").prop("disabled", true);
+        $("#HOD_COMMENT").prop("disabled", true);
+        $("#LEGALSTATUS").prop("disabled", true);
+        $("#LEGAL_COMMENT").prop("disabled", true);
+
+        $("#file-input-LegalTeam").prop("disabled", true);
+        $("#upload-button-LegalTeam").prop("disabled", true);
+
+
+
+        $("#upload-button-initiator").prop("disabled", true);
+        $("#file-input-initiator").prop("disabled", true);
+        $("#btnSubmit").prop("disabled", true);
+
+
+        $("#Name").prop("disabled", true);
+        $("#Address").prop("disabled", true);
+        $("#FathersName").prop("disabled", true);
+        $("#Designation").prop("disabled", true);
+        $("#HODName").prop("disabled", true);
+        $(".radio").prop("disabled", true);
+        $("#Entity").prop("disabled", true);
+        $("#OthersCompanyDetails").prop("disabled", true);
+        $("#ExstingPOATypeDetails").prop("disabled", true);
+    }
+
+    function DisableLEGAL_HODFields() {
+
+        $("#SubjectMatter").prop("disabled", true);
+        $("#ExistingPOA").prop("disabled", true);
+        $("#RenewalOrNew").prop("disabled", true);
+        $("#SpecificOrGeneral").prop("disabled", true);
+        $("#TermOfPOA").prop("disabled", true);
+        $("#ReasonForIssuance").prop("disabled", true);
+        $("#ResponseToQuery").prop("disabled", true);
+        $("#QueryToInitiatorRemark").prop("disabled", true);
+        $("#POAType").prop("disabled", true);
+        $("#HODSTATUS").prop("disabled", true);
+        $("#HOD_COMMENT").prop("disabled", true);
+        $("#LEGALSTATUS").prop("disabled", true);
+        $("#LEGAL_COMMENT").prop("disabled", true);
+
+        $("#file-input-LegalTeam").prop("disabled", true);
+        $("#upload-button-LegalTeam").prop("disabled", true);
+
+        $("#LEGALHODSTATUS").prop("disabled", true);
+        $("#LEGALHOD_COMMENT").prop("disabled", true);
+
+
+
+        $("#btnSubmit").prop("disabled", true);
+
+        $("#Name").prop("disabled", true);
+        $("#FathersName").prop("disabled", true);
+        $("#Address").prop("disabled", true);
+        $("#Designation").prop("disabled", true);
+        $("#HODName").prop("disabled", true);
+        $(".radio").prop("disabled", true);
+        $("#Entity").prop("disabled", true);
+        $("#otherCompanyTextBox").prop("disabled", true);
+        $("#ExstingPOATypeDetails").prop("disabled", true);
+        $("#OthersCompanyDetails").prop("disabled", true);
+
+        $("#btnSubmit").css("display", "none").prop("disabled", true);
+        $("#btnReset").css("display", "none").prop("disabled", true);
+        $("#btnSentToRequester").css("display", "").prop("disabled", false);
+        $("#btnsentbacktoRequester").css("display", "").prop("disabled", false);
+        $("#btnSentToDeptHead").css("display", "").prop("disabled", false);
+        $("#upload-button-initiator").prop("disabled", true);
+        $("#file-input-initiator").prop("disabled", true);
+
+        $("#file-input-LegalHOD").prop("disabled", true);
+        $("#upload-button-LegalHOD").prop("disabled", true);
+    }
+
+
+    function DisableReturnLEGALFields() {
+        $("#SubjectMatter").prop("disabled", true);
+        $("#ExistingPOA").prop("disabled", true);
+        $("#RenewalOrNew").prop("disabled", true);
+        $("#SpecificOrGeneral").prop("disabled", true);
+        $("#TermOfPOA").prop("disabled", true);
+        $("#ReasonForIssuance").prop("disabled", true);
+        $("#ResponseToQuery").prop("disabled", true);
+        $("#QueryToInitiatorRemark").prop("disabled", true);
+        $("#POAType").prop("disabled", true);
+        $("#HODSTATUS").prop("disabled", true);
+        $("#HOD_COMMENT").prop("disabled", true);
+        $("#LEGALSTATUS").prop("disabled", true);
+        $("#LEGAL_COMMENT").prop("disabled", true);
+
+        $("#file-input-LegalTeam").prop("disabled", true);
+        $("#upload-button-LegalTeam").prop("disabled", true);
+
+        $("#LEGALHODSTATUS").prop("disabled", true);
+        $("#LEGALHOD_COMMENT").prop("disabled", true);
+        $("#file-input-LegalHOD").prop("disabled", true);
+        $("#upload-button-LegalHOD").prop("disabled", true);
+        $("#OthersCompanyDetails").prop("disabled", true);
+        $("#btnSubmit").prop("disabled", true);
+        $("#Name").prop("disabled", true);
+        $("#Address").prop("disabled", true);
+        $("#FathersName").prop("disabled", true);
+        $("#Designation").prop("disabled", true);
+        $("#HODName").prop("disabled", true);
+        $(".radio").prop("disabled", true);
+        $("#Entity").prop("disabled", true);
+        $("#otherCompanyTextBox").prop("disabled", true);
+        $("#ExstingPOATypeDetails").prop("disabled", true);
+        $("#file-input").prop("disabled", true);
+        $("#ClosingRemark").prop("disabled", true);
+        $("#ExpiryDate").prop("disabled", true);
+        $("#upload-button").prop("disabled", true);
+        $("#upload-button-initiator").prop("disabled", true);
+        $("#file-input-initiator").prop("disabled", true);
+        $("#AuthorisedSignatoryName").prop("disabled", true);
+        $("#AuthorisedSignatoryPAName").prop("disabled", true);
+        $("#SENTTODEPTHEADCOM").prop("disabled", true);
+
+        //$("#DeptHead_Query_LegalTeam").prop("disabled", true);
+        //$("#LegalTeam_Response_DeptHead").prop("disabled", true);
+
+
+    }
+
+    function DisableDEPT_HEADFields() {
+        $("#SubjectMatter").prop("disabled", true);
+        $("#ExistingPOA").prop("disabled", true);
+        $("#RenewalOrNew").prop("disabled", true);
+        $("#SpecificOrGeneral").prop("disabled", true);
+        $("#TermOfPOA").prop("disabled", true);
+        $("#ReasonForIssuance").prop("disabled", true);
+        $("#ResponseToQuery").prop("disabled", true);
+        $("#QueryToInitiatorRemark").prop("disabled", true);
+        $("#POAType").prop("disabled", true);
+        $("#HODSTATUS").prop("disabled", true);
+        $("#HOD_COMMENT").prop("disabled", true);
+        $("#LEGALSTATUS").prop("disabled", true);
+        $("#LEGAL_COMMENT").prop("disabled", true);
+
+        $("#file-input-LegalTeam").prop("disabled", true);
+        $("#upload-button-LegalTeam").prop("disabled", true);
+
+        $("#LEGALHODSTATUS").prop("disabled", true);
+        $("#LEGALHOD_COMMENT").prop("disabled", true);
+        $("#file-input-LegalHOD").prop("disabled", true);
+        $("#upload-button-LegalHOD").prop("disabled", true);
+        $("#OthersCompanyDetails").prop("disabled", true);
+        $("#btnSubmit").prop("disabled", true);
+        $("#Name").prop("disabled", true);
+        $("#Address").prop("disabled", true);
+        $("#FathersName").prop("disabled", true);
+        $("#Designation").prop("disabled", true);
+        $("#HODName").prop("disabled", true);
+        $(".radio").prop("disabled", true);
+        $("#Entity").prop("disabled", true);
+        $("#otherCompanyTextBox").prop("disabled", true);
+        $("#ExstingPOATypeDetails").prop("disabled", true);
+        $("#file-input").prop("disabled", true);
+        $("#ClosingRemark").prop("disabled", true);
+        $("#ExpiryDate").prop("disabled", true);
+        $("#upload-button").prop("disabled", true);
+        $("#RequesterVerifyComment").prop("disabled", true);
+        $("#AuthorisedSignatoryName").prop("disabled", true);
+        $("#AuthorisedSignatoryPAName").prop("disabled", true);
+        $("#SENTTODEPTHEADCOM").prop("disabled", true);
+        $("#legalstatus_forapp").prop("disabled", true);
+        $("#upload-button-initiator").prop("disabled", true);
+        $("#file-input-initiator").prop("disabled", true);
+        //$("#DeptHead_Query_LegalTeam").prop("disabled", true);
+        //$("#LegalTeam_Response_DeptHead").prop("disabled", true);
+
+        $("#AuthorisedSignatorydv").css("display", "none");
+
+    }
+
+    function DisableREQUESTVERIFIREDBYREQUESTERFields() {
+        $("#SubjectMatter").prop("disabled", true);
+        $("#ExistingPOA").prop("disabled", true);
+        $("#RenewalOrNew").prop("disabled", true);
+        $("#SpecificOrGeneral").prop("disabled", true);
+        $("#TermOfPOA").prop("disabled", true);
+        $("#ReasonForIssuance").prop("disabled", true);
+        $("#ResponseToQuery").prop("disabled", true);
+        $("#QueryToInitiatorRemark").prop("disabled", true);
+        $("#POAType").prop("disabled", true);
+        $("#HODSTATUS").prop("disabled", true);
+        $("#HOD_COMMENT").prop("disabled", true);
+        $("#LEGALSTATUS").prop("disabled", true);
+        $("#LEGAL_COMMENT").prop("disabled", true);
+
+        $("#file-input-LegalTeam").prop("disabled", true);
+        $("#upload-button-LegalTeam").prop("disabled", true);
+
+        $("#LEGALHODSTATUS").prop("disabled", true);
+        $("#file-input-LegalHOD").prop("disabled", true);
+        $("#upload-button-LegalHOD").prop("disabled", true);
+        $("#LEGALHOD_COMMENT").prop("disabled", true);
+        $("#OthersCompanyDetails").prop("disabled", true);
+        $("#btnSubmit").prop("disabled", true);
+        $("#Name").prop("disabled", true);
+        $("#Address").prop("disabled", true);
+        $("#FathersName").prop("disabled", true);
+        $("#Designation").prop("disabled", true);
+        $("#HODName").prop("disabled", true);
+        $(".radio").prop("disabled", true);
+        $("#Entity").prop("disabled", true);
+        $("#otherCompanyTextBox").prop("disabled", true);
+        $("#ExstingPOATypeDetails").prop("disabled", true);
+        $("#file-input").prop("disabled", true);
+        $("#ClosingRemark").prop("disabled", true);
+        $("#ExpiryDate").prop("disabled", true);
+        $("#upload-button").prop("disabled", true);
+        $("#RequesterVerifyComment").prop("disabled", true);
+        $("#AuthorisedSignatoryName").prop("disabled", true);
+        $("#AuthorisedSignatoryPAName").prop("disabled", true);
+        $("#upload-button-initiator").prop("disabled", true);
+        $("#file-input-initiator").prop("disabled", true);
+        //$("#DeptHead_Query_LegalTeam").prop("disabled", true);
+        //$("#LegalTeam_Response_DeptHead").prop("disabled", true);
+    }
+
+
+    function DisableClosingLegalFields() {
+
+        $("#SubjectMatter").prop("disabled", true);
+        $("#ExistingPOA").prop("disabled", true);
+        $("#RenewalOrNew").prop("disabled", true);
+        $("#SpecificOrGeneral").prop("disabled", true);
+        $("#TermOfPOA").prop("disabled", true);
+        $("#ReasonForIssuance").prop("disabled", true);
+        $("#ResponseToQuery").prop("disabled", true);
+        $("#QueryToInitiatorRemark").prop("disabled", true);
+        $("#POAType").prop("disabled", true);
+        $("#HODSTATUS").prop("disabled", true);
+        $("#HOD_COMMENT").prop("disabled", true);
+        $("#LEGALSTATUS").prop("disabled", true);
+        $("#LEGAL_COMMENT").prop("disabled", true);
+
+        $("#file-input-LegalTeam").prop("disabled", true);
+        $("#upload-button-LegalTeam").prop("disabled", true);
+
+        $("#LEGALHODSTATUS").prop("disabled", true);
+        $("#LEGALHOD_COMMENT").prop("disabled", true);
+        $("#file-input-LegalHOD").prop("disabled", true);
+        $("#upload-button-LegalHOD").prop("disabled", true);
+        $("#OthersCompanyDetails").prop("disabled", true);
+        $("#btnSubmit").prop("disabled", true);
+        $("#Name").prop("disabled", true);
+        $("#Address").prop("disabled", true);
+        $("#FathersName").prop("disabled", true);
+        $("#Designation").prop("disabled", true);
+        $("#HODName").prop("disabled", true);
+        $(".radio").prop("disabled", true);
+        $("#Entity").prop("disabled", true);
+        $("#otherCompanyTextBox").prop("disabled", true);
+        $("#ExstingPOATypeDetails").prop("disabled", true);
+        $("#file-input").prop("disabled", true);
+        $("#ClosingRemark").prop("disabled", true);
+        $("#ExpiryDate").prop("disabled", true);
+        $("#upload-button").prop("disabled", true);
+        $("#RequesterVerifyComment").prop("disabled", true);
+        $("#file-input_Scan").prop("disabled", true);
+        $("#upload-button_scan").prop("disabled", true);
+        $("#DEPTHeadClosingRemark").prop("disabled", true);
+        $("#AuthorisedSignatoryName").prop("disabled", true);
+        $("#AuthorisedSignatoryPAName").prop("disabled", true);
+        $("#SENTTODEPTHEADCOM").prop("disabled", true);
+        $("#legalstatus_forapp").prop("disabled", true);
+        $("#upload-button-initiator").prop("disabled", true);
+        $("#file-input-initiator").prop("disabled", true);
+        //$("#DeptHead_Query_LegalTeam").prop("disabled", true);
+        //$("#LegalTeam_Response_DeptHead").prop("disabled", true);
+        //$("#deptheadstatus_forapp").prop("disabled", true);
+        $("#AuthorisedSignatorydv").css("display", "none");
+
+    }
+
+    function DisableFinalClosingLegalFields() {
+
+        $("#SubjectMatter").prop("disabled", true);
+        $("#ExistingPOA").prop("disabled", true);
+        $("#RenewalOrNew").prop("disabled", true);
+        $("#SpecificOrGeneral").prop("disabled", true);
+        $("#TermOfPOA").prop("disabled", true);
+        $("#ReasonForIssuance").prop("disabled", true);
+        $("#ResponseToQuery").prop("disabled", true);
+        $("#QueryToInitiatorRemark").prop("disabled", true);
+        $("#POAType").prop("disabled", true);
+        $("#HODSTATUS").prop("disabled", true);
+        $("#HOD_COMMENT").prop("disabled", true);
+        $("#LEGALSTATUS").prop("disabled", true);
+        $("#LEGAL_COMMENT").prop("disabled", true);
+
+        $("#file-input-LegalTeam").prop("disabled", true);
+        $("#upload-button-LegalTeam").prop("disabled", true);
+
+        $("#LEGALHODSTATUS").prop("disabled", true);
+        $("#LEGALHOD_COMMENT").prop("disabled", true);
+        $("#file-input-LegalHOD").prop("disabled", true);
+        $("#upload-button-LegalHOD").prop("disabled", true);
+        $("#OthersCompanyDetails").prop("disabled", true);
+        $("#btnSubmit").prop("disabled", true);
+        $("#Name").prop("disabled", true);
+        $("#Address").prop("disabled", true);
+        $("#FathersName").prop("disabled", true);
+        $("#Designation").prop("disabled", true);
+        $("#HODName").prop("disabled", true);
+        $(".radio").prop("disabled", true);
+        $("#Entity").prop("disabled", true);
+        $("#otherCompanyTextBox").prop("disabled", true);
+        $("#ExstingPOATypeDetails").prop("disabled", true);
+        $("#file-input").prop("disabled", true);
+        $("#ClosingRemark").prop("disabled", true);
+        $("#ExpiryDate").prop("disabled", true);
+        $("#upload-button").prop("disabled", true);
+        $("#RequesterVerifyComment").prop("disabled", true);
+        $("#file-input_Scan").prop("disabled", true);
+        $("#upload-button_scan").prop("disabled", true);
+        $("#DEPTHeadClosingRemark").prop("disabled", true);
+        $("#AuthorisedSignatoryName").prop("disabled", true);
+        $("#AuthorisedSignatoryPAName").prop("disabled", true);
+        $("#SENTTODEPTHEADCOM").prop("disabled", true);
+        $("#legalstatus_forapp").prop("disabled", true);
+        $("#upload-button-initiator").prop("disabled", true);
+        $("#file-input-initiator").prop("disabled", true);
+
+
+
+        //$("#DeptHead_Query_LegalTeam").prop("disabled", true);
+        //$("#LegalTeam_Response_DeptHead").prop("disabled", true);
+        //$("#deptheadstatus_forapp").prop("disabled", true);
+        $("#AuthorisedSignatorydv").css("display", "none");
+        $("#LegalTeamClosingRemark").prop("disabled", true);
+        $("#file-input_LegalScan").prop("disabled", true);
+    }
+
+    function DisableALLFields() {
+        $("#SubjectMatter").prop("disabled", true);
+        $("#ExistingPOA").prop("disabled", true);
+        $("#RenewalOrNew").prop("disabled", true);
+        $("#SpecificOrGeneral").prop("disabled", true);
+        $("#TermOfPOA").prop("disabled", true);
+        $("#ReasonForIssuance").prop("disabled", true);
+        $("#ResponseToQuery").prop("disabled", true);
+        $("#QueryToInitiatorRemark").prop("disabled", true);
+        $("#POAType").prop("disabled", true);
+        $("#HODSTATUS").prop("disabled", true);
+        $("#HOD_COMMENT").prop("disabled", true);
+        $("#LEGALSTATUS").prop("disabled", true);
+        $("#LEGAL_COMMENT").prop("disabled", true);
+
+        $("#file-input-LegalTeam").prop("disabled", true);
+        $("#upload-button-LegalTeam").prop("disabled", true);
+
+        $("#LEGALHODSTATUS").prop("disabled", true);
+        $("#LEGALHOD_COMMENT").prop("disabled", true);
+        $("#file-input-LegalHOD").prop("disabled", true);
+        $("#upload-button-LegalHOD").prop("disabled", true);
+        $("#file-input").prop("disabled", true);
+        $("#ClosingRemark").prop("disabled", true);
+        $('.btn-ECP-PRESupportingDocumentsFiles-remove').prop('disabled', true);
+       /* $("#btnSubmit").prop("disabled", true);*/
+        $("#btnreview").hide();
+        $("#Name").prop("disabled", true);
+        $("#Address").prop("disabled", true);
+        $("#FathersName").prop("disabled", true);
+        $("#Designation").prop("disabled", true);
+        $("#HODName").prop("disabled", true);
+        $(".radio").prop("disabled", true);
+        $(".radio").prop("disabled", true);
+        $("#ExpiryDate").prop("disabled", true);
+        $("#upload-button").prop("disabled", true);
+        $("#Entity").prop("disabled", true);
+        $("#RequesterVerifyComment").prop("disabled", true);
+        $("#DEPTHeadClosingRemark").prop("disabled", true);
+        $("#ExstingPOATypeDetails").prop("disabled", true);
+        $("#LegalTeamClosingRemark").prop("disabled", true);
+        $("#btnReset").prop("disabled", true);
+        $("#btnSubmit").prop("disabled", true);
+        $("#upload-button_scan").prop("disabled", true);
+        $("#file-input_Scan").prop("disabled", true);
+        $("#upload-button_LegalScan").prop("disabled", true);
+        $("#file-input_LegalScan").prop("disabled", true);
+        $("#OthersCompanyDetails").prop("disabled", true);
+        $("#AuthorisedSignatoryName").prop("disabled", true);
+        $("#AuthorisedSignatoryPAName").prop("disabled", true);
+        $("#SENTTODEPTHEADCOM").prop("disabled", true);
+        $("#legalstatus_forapp").prop("disabled", true);
+        $("#upload-button-initiator").prop("disabled", true);
+        $("#file-input-initiator").prop("disabled", true);
+        //$("#DeptHead_Query_LegalTeam").prop("disabled", true);
+        //$("#LegalTeam_Response_DeptHead").prop("disabled", true);
+        //    $("#deptheadstatus_forapp").prop("disabled", true);
+        $("#AuthorisedSignatorydv").css("display", "none");
+        $("#isSurrendered").prop("disabled", true);
+        $("#DateofSurrender").prop("disabled", true);
+
+    }
+
+    function formatBytesECPPreChecklist(bytes, decimals = 2) {
+        if (bytes == 0) return '0 Bytes';
+
+        const k = 1024;
+        const dm = decimals < 0 ? 0 : decimals;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
+
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+    }
+
+
+    function removeECPPreSuppChecklist(button) {
+        var row = button.closest("tr");
+        row.remove();
+    }
+
+    function RejectPOAAL() {
+
+        var rejectReason = $("#rejectReason").val();
+        if (!rejectReason) {
+            toastr.warning("Please enter the reject reason", "Warning");
+            return false;
+        }
+
+        var POAALId =@Model.RequestId;
+
+        debugger;
+
+        $.ajax({
+            url: '@Url.Action("RejectRequest", "Home")', // URL for the AJAX request
+            type: "POST", // HTTP method
+            dataType: "json", // Response type
+            data: {
+                // Send EmployeeName with proper formatting (capitalize first letter of each word)
+                RequestId: POAALId,
+                rejectReason: rejectReason
+            },
+            success: function (data) {
+
+            // Replace with your target URL
+            window.location.href = "@Url.Action("Index", "Home")";
+
+            },
+            error: function () {
+                 // Handle errors by returning an empty array
+            }
+        });
+    }
+
+</script>

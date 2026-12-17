@@ -1,0 +1,82 @@
+﻿@using System.Web.Optimization
+@using POAALRequests.Models
+@model POAALRequests.Models.UserInfo
+
+@{
+    ViewBag.Title = "Index";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+
+    <title>Home</title>
+    <link rel="stylesheet" href="~/Content/assets/styles/style.min.css">
+
+    <!-- Waves Effect -->
+    <link rel="stylesheet" href="~/Content/assets/plugin/waves/waves.min.css">
+
+    <style>
+        body {
+            background-image: url('./content/images/DCI Login1.jpg');
+            background-size: cover; /* Adjusts the size of the background image to cover the entire body */
+            background-position: center; /* Centers the background image */
+            background-repeat: no-repeat; /* Prevents the background image from repeating */
+        }
+    </style>
+
+</head>
+
+<body style="background: url('./Content/images/DCI Login1.jpg'); background-size: cover; overflow: hidden; ">
+    <img src="~/Content/images/DCI Login1.jpg" height="100%" width="100%" style="position: absolute;"></img>
+    <div id="single-wrapper">
+        @using (Html.BeginForm("ValidateUser", "Login", FormMethod.Post, new { @class = "frm-single" }))
+        {
+            <div class="inside">
+                <div class="title" style=" color: #000;"><strong>Request Management System</strong></div>
+
+                <div class="frm-title" style=" color: #000;">Login</div>
+                <div class="frm-input">
+                    @Html.TextBoxFor(m => m.DomainID, null, new { placeholder = "Domain Id", @class = "frm-inp", autofocus = "autofocus", @autocomplete = "off", @required = "required" })
+                    <i class="fa fa-user frm-ico"></i>
+                </div>
+
+
+                <div class="frm-input">
+                    @Html.PasswordFor(m => m.Password, new { placeholder = "Password", @class = "frm-inp", autofocus = "autofocus", @required = "required" })
+                    <i class="fa fa-lock frm-ico"></i>
+                </div>
+
+                <button type="submit" class="frm-submit">Login<i class="fa fa-arrow-circle-right"></i></button>
+
+                <div class="frm-footer" style="color: #000;">Suzlon © 2024.</div>
+
+            </div>
+        }
+
+    </div><!--/#single-wrapper -->
+    <!-- Scripts -->
+    @*<script src="~/Content/assets/scripts/jquery.min.js"></script>*@
+    <script src="~/Content/assets/scripts/jquery-3.7.1.js"></script>
+    <script src="~/Content/assets/scripts/modernizr.min.js"></script>
+    <script src="~/Content/assets/plugin/bootstrap/js/bootstrap.min.js"></script>
+    <script src="~/Content/assets/plugin/nprogress/nprogress.js"></script>
+    <script src="~/Content/assets/plugin/waves/waves.min.js"></script>
+    <script src="~/Content/assets/scripts/main.min.js"></script>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+
+            if (location.href.includes('?')) {
+                history.pushState({}, null, location.href.split('?')[0]);
+            }
+        });
+    </script>
+</body>
+</html>

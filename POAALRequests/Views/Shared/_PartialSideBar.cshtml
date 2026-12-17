@@ -1,0 +1,57 @@
+﻿@using System.Web.Optimization;
+@using POAALRequests.Models;
+@{
+    ViewBag.Title = "Create Request";
+    UserInfo _userInfo = (UserInfo)HttpContext.Current.Session["__UserInfo"];
+}
+<div class="main-menu">
+    <header class="header">
+        <a href="@Url.Action("Index","Home")" class="logo">
+            <img src="~/Content/images/Suzlon Logo-white.png" width="65%" id="logoImg" style="display:none" />
+            <img src="~/Content/images/S_logo_white_small.png" width="50%" id="logoImgSmall" />
+        </a>
+        <button type="button" class="button-close fa fa-times js__menu_close"></button>
+    </header>
+    <!-- /.header -->
+    <div class="content">
+
+        <div class="navigation">
+            @*<h5 class="title">Navigation</h5>*@
+            <!-- /.title -->
+            <ul class="menu js__accordion">
+                <li id="dashboard" class="menu_active current">
+                    <a class="waves-effect" href="@Url.Action("Index","Home")"><i class="menu-icon ti-layers-alt"></i><span>Dashboard</span></a>
+                </li>
+
+                <li id="create" class="menu_active">
+                    <a class="waves-effect" href="@Url.Action("CreateRequest","Home")"><i class="menu-icon ti-plus"></i><span>Create New Request</span></a>
+                </li>
+                @if (_userInfo.IsLEGAL)
+                {
+                    <li id="Admincreate" class="menu_active">
+                        <a class="waves-effect" href="@Url.Action("CreateAdminRequest", "Admin")">
+                            <i class="menu-icon fa fa-user-plus"></i><span>Create Admin Request</span>
+                        </a>
+                    </li>
+                }
+                <li id="SearchAndExport" class="menu_active">
+                    <a class="waves-effect" href="@Url.Action("Index","SearchAndExport")"><i class="menu-icon ti-search"></i><span>Search And Export</span></a>
+                </li>
+
+                <li id="logOut" class="menu-active">
+                    <a class="waves-effect" href="@Url.Action("LogOut","Login")"><i class="menu-icon fa fa-sign-out"></i><span>Log Out</span></a>
+                </li>
+            </ul>
+
+        </div>
+        <!-- /.navigation -->
+    </div>
+    <!-- /.content -->
+</div>
+<!-- /.main-menu -->
+<script>
+    $(document).ready(function () {
+
+    });
+
+</script>

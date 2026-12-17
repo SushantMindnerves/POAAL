@@ -1,0 +1,236 @@
+﻿@using System.Web.Optimization;
+@using POAALRequests.Models
+@model SearchModel
+@{
+    ViewBag.Title = "Search and Export";
+    UserInfo _userInfo = (UserInfo)HttpContext.Current.Session["__userDetails"];
+}
+
+@*<div class="row" style=" display: flex; align-items: center; justify-content: center;">
+        <img src="~/Content/images/WIP1.png" />
+    </div>*@
+
+<style>
+    .form-group {
+        margin-bottom: 10px;
+    }
+</style>
+
+<div class="mb-5">
+    @*@using (Html.BeginForm("DownloadExcel", "SearchAndExport", FormMethod.Post, new { enctype = "multipart/form-data", @class = "form-horizontal", role = "form", @id = "form" }))
+        {*@
+
+    <!-- Create Form Card Start -->
+    <div class="card" id="formCard">
+        <div class="card-header">
+            <div class="container-fluid px-3">
+                <div class="d-flex justify-content-between">
+                    <span class="heading">Search & Export</span>
+                </div>
+            </div>
+        </div>
+        <div class="card-body-pad">
+            <div class="row">
+                <div class="col-md-12">
+
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            @Html.Label("Request No")
+
+                            @Html.TextBoxFor(m => m.RequestId, string.Empty, new { @class = "form-control numeric-only", @placeholder = "Search by Request No.", autocomplete = "off" })
+                        </div>
+                    </div>
+
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            @Html.Label("Subject Matter")
+                            @Html.TextBoxFor(m => m.SubjectMatter, string.Empty, new { @class = "form-control", @placeholder = "Search by Subject Matter", autocomplete = "off" })
+                        </div>
+                    </div>
+
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            @Html.Label("Requester Name")
+                            @Html.TextBoxFor(m => m.Name, new { @class = "form-control", placeholder = "Search by Requester Name", autocomplete = "off", @id = "RequesterName" })
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            @Html.Label("Authority Holder Name")
+                            @Html.TextBoxFor(m => m.KeyWord, string.Empty, new { @class = "form-control", @placeholder = "Search by Authority Holder Name", autocomplete = "off" })
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="col-md-12">
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            @Html.Label("From Date")
+                            <div style="display:flex;z-index:0;">
+                                @Html.TextBoxFor(m => m.FromDate, "0:MMM/yyyy", new { @class = "form-control", @placeholder = "Select From Date", @readonly = "true", @style = "cursor:pointer;" })
+                                <span class="input-group-addon bg-primary text-white" for="FromDate" style="cursor:pointer;">
+                                    <i class="fa fa-calendar" for="FromDate"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            @Html.Label("To Date")
+                            <div style="display:flex;z-index:0;">
+                                @Html.TextBoxFor(m => m.ToDate, "0:MMM/yyyy", new { @class = "form-control", @placeholder = "Select To Date", @readonly = "true", @style = "cursor:pointer;" })
+                                <span class="input-group-addon bg-primary text-white" for="ToDate" style="cursor:pointer;">
+                                    <i class="fa fa-calendar" for="ToDate"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @*</div>*@
+
+            <div class="w-100">
+
+                <div style="display:flex;justify-content:end;bottom: 15px;left: 35px;margin-left:20px;">
+                    <span>
+                        <a id="btnSubmit" href="javascript:clearClicked()" class="btn btn-sm border border-white font-weight-bold btn-warning" data-toggle="tooltip" title="Clear">
+                            Clear
+                        </a>
+                    </span>
+
+
+                    <span style="margin-left:10px;">
+                        <a id="btnSubmit" href="javascript:searchClicked()" class="btn btn-sm border border-white font-weight-bold btn-info" data-toggle="tooltip" title="Search">
+                            Search
+                        </a>
+                    </span>
+
+              
+
+                    <span style="margin-left:15px !important;">
+                        <button id="btnsubmit_downloadexcel" type="submit" class="btn btn-sm border border-white font-weight-bold btn-success" data-toggle="tooltip" title="export">Export</button>
+                    </span>
+
+
+                </div>
+            </div>
+
+            <br />
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="heading">Search Result</span>
+                    </div>
+                </div>
+                <div class="card-body-pad table-responsive">
+
+                    <br />
+                    <div id="lstMySearchResult">
+                        @Html.Partial("PartialADVsearchTable", new List<RequestDetails>())
+                    </div>
+
+                    <br />
+                    <div id="lstMyExportResult" style="display:none">
+                        @Html.Partial("PartialAdvExportTable", new List<RequestDetails>())
+                    </div>
+
+                </div>
+            </div>
+            <br />
+        </div>
+    </div>
+    @*}*@
+
+</div>
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+
+        $(".menu_active ").removeClass("current");
+        $("#SearchAndExport").addClass("current");
+
+        $("#FromDate").datepicker({
+            dateFormat: 'dd-M-yy',
+            changeYear: true,
+            changeMonth: true,
+            maxDate: 0
+        });
+
+        $("#ToDate").datepicker({
+            dateFormat: 'dd-M-yy',
+            changeYear: true,
+            changeMonth: true,
+            maxDate: 0
+        });
+
+        $('#btnsubmit_downloadexcel').click(function () {
+            showLoader();
+
+            var RequestId = $("#RequestId").val();
+            var SubjectMatte = $("#SubjectMatter").val();
+            var Name = $("#RequesterName").val();
+            var Keyword = $("#KeyWord").val();
+            var FromDate = $("#FromDate").val();
+            var ToDate = $("#ToDate").val();
+
+            // Construct the URL with query parameters
+            var downloadUrl = '@Url.Action("DownloadExcel", "SearchAndExport")' +
+                '?RequestId=' + RequestId +
+                '&SubjectMatte=' + encodeURIComponent(SubjectMatte) +
+                '&Name=' + encodeURIComponent(Name) +
+                '&Keyword=' + encodeURIComponent(Keyword) +
+                '&FromDate=' + encodeURIComponent(FromDate) +
+                '&ToDate=' + encodeURIComponent(ToDate);
+
+
+            // Open the URL in a new window/tab
+            window.open(downloadUrl, '_blank');
+            clearClicked();
+            hideLoader();
+        });
+
+    });
+
+    function clearClicked() {
+
+        // Clear input fields by setting their values to an empty string
+        $("#RequestId").val("");
+        $("#SubjectMatter").val("");
+        $("#RequesterName").val("");
+        $("#KeyWord").val("");
+        $("#FromDate").val("");
+        $("#ToDate").val("");
+
+        searchClicked();
+    }
+
+    function searchClicked() {
+
+        var RequestId = $("#RequestId").val();
+        var SubjectMatte = $("#SubjectMatter").val();
+        var Name = $("#RequesterName").val();
+        var Keyword = $("#KeyWord").val();
+        var FromDate = $("#FromDate").val();
+        var ToDate = $("#ToDate").val();
+
+        $.ajax({
+            json: 'Get',
+            url: "@Url.Action("SearchClick", "SearchAndExport")",
+            datatype: "json",
+            data: { RequestId, SubjectMatte, Name, Keyword, FromDate, ToDate },
+            async: true,
+            success: function (data) {
+                $("#lstMySearchResult").html(data);
+                hideLoader();
+
+            }
+        });
+        hideLoader();
+    }
+
+
+</script>

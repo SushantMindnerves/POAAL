@@ -1,0 +1,649 @@
+﻿@using System.Web.Optimization;
+@using POAALRequests.Models;
+@model  RequestDetails
+@{
+    ViewBag.Title = "CreateRequest";
+    UserInfo _userInfo = (UserInfo)HttpContext.Current.Session["__UserInfo"];
+}
+
+<div class="mb-5">
+    @using (Html.BeginForm("SubmitAdminRequest", "Admin", FormMethod.Post, new { enctype = "multipart/form-data", @class = "form-horizontal", @role = "form", @id = "Adminform" }))
+    {
+
+        <div class="card  ">
+            <div class="card-header">
+                <div class="container-fluid px-3">
+                    <div class="d-flex justify-content-between">
+                        <span class="heading">Request Form For POA/AL Holders</span>
+                    </div>
+                </div>
+            </div>
+
+            @Html.HiddenFor(m => m.RequestId)
+            @Html.HiddenFor(m => m.ActionBy)
+            @Html.HiddenFor(m => m.HODMailId, new { id = "AdminHODMailId" })
+            @Html.HiddenFor(m => m.HODDomainId, new { id = "AdminHODDomainId" })
+            @Html.HiddenFor(m => m.LEGAL_DomainId, new { id = "AdminLEGAL_DomainId" })
+            @Html.HiddenFor(m => m.LEGAL_MailId, new { id = "AdminLEGAL_MailId" })
+            @Html.HiddenFor(m => m.LEGALHOD_DomainId, new { id = "AdminLEGALHOD_DomainId" })
+            @Html.HiddenFor(m => m.LEGALHOD_MailId, new { id = "AdminLEGALHOD_MailId" })
+            @Html.HiddenFor(m => m.LEGALHOD_Name, new { id = "AdminLEGALHOD_Name" })
+            @Html.HiddenFor(m => m.ON_STAGE)
+
+            @Html.HiddenFor(m => m.BEHALF_REQUESTER_EMAILID, new { id = "AdminBEHALF_REQUESTER_EMAILID" })
+            @Html.HiddenFor(m => m.BEHALF_REQUESTER_DOMAIN_ID, new { id = "AdminBEHALF_REQUESTER_DOMAIN_ID" })
+
+            <div class="highlighted-bg">
+                <div class="row">
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            @Html.Label("Name of Proposed Authority holder")
+                            <label class="MandatoryAsterick">*</label>
+
+
+                            <button type="button" class="btn btn-info btn-sm" data-toggle="tooltip" data-placement="top" style=" font-size: -33px; line-height: 13px; padding: 0px 9px; }" title="Please Enter the Name as per the Government ID.">
+                                ℹ️
+                            </button>
+
+
+                            @Html.TextBoxFor(m => m.BEHALF_REQUESTER_NAME, new { @class = "form-control", placeholder = "Please Select Name of Authority holder", id = "AdminName" })
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <i class="fa fa-briefcase"></i> @Html.Label("Father's Name of Proposed Authority holder") <label class="MandatoryAsterick">*</label>
+                            @Html.TextBoxFor(m => m.FathersName, new { @class = "form-control", placeholder = "Enter Father's Name of Proposed Authority holder", autocomplete = "off", id = "AdminFathersName" })
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <i class="fa fa-address-card"></i>
+                            @Html.Label("Address of Proposed Authority Holder") <label class="MandatoryAsterick">*</label>
+                            <button type="button" class="btn btn-info btn-sm" data-toggle="tooltip" data-placement="top" style=" font-size: -33px; line-height: 13px; padding: 0px 9px; }" title="Please Enter the Address as per the Government ID.">
+                                ℹ️
+                            </button>
+                            @Html.TextBoxFor(m => m.Address, new { @class = "form-control", placeholder = "Enter address here", autocomplete = "off", id = "AdminAddress" })
+                        </div>
+                    </div>
+
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <i class="fa fa-briefcase"></i> @Html.Label("Designation  of Proposed Authority holder") <label class="MandatoryAsterick">*</label>
+                            @Html.TextBoxFor(m => m.Designation, new { @class = "form-control", placeholder = "Enter designation", autocomplete = "off", id = "AdminDesignation" })
+                        </div>
+                    </div>
+
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <i class="fa fa-user"></i> @Html.Label("HOD of Proposed Authority holder") <label class="MandatoryAsterick">*</label>
+                            @Html.TextBoxFor(m => m.HODName, new { @class = "form-control", placeholder = "Please Enter HOD name", id = "AdminHODName" })
+                        </div>
+                    </div>
+
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <i class="fa fa-briefcase"></i>
+                            @Html.Label("Entity") <label class="MandatoryAsterick">*</label>
+
+                            @Html.DropDownListFor(m => m.Entity,
+                                new SelectList(ViewBag.CompanyList, "CompanyID", "CompanyName"),
+                                "Select Entity",
+                                new { @class = "form-control", @id = "AdminEntity" })
+                        </div>
+                    </div>
+
+                    <div class="col-sm-4" id="AdminotherCompanyTextBox" style="display: none;">
+                        <div class="form-group">
+                            @Html.Label("Other Company")
+                            @Html.TextBoxFor(m => m.OthersCompanyDetails, new { @class = "form-control", placeholder = "Specify Other Company", @id = "AdminOthersCompanyDetails" })
+                        </div>
+                    </div>
+
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <i class="fa fa-clock"></i> @Html.Label(" Term/Duration of the POA/AL") <label class="MandatoryAsterick">*</label>
+                            @Html.TextBoxFor(m => m.TermOfPOA, new { @class = "form-control", placeholder = "Please Enter term of POA", autocomplete = "off", @id = "AdminTermOfPOA" })
+                        </div>
+                    </div>
+
+                   
+
+                </div>
+                <div class="row" style="margin-top:5px">
+
+
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <i class="fa fa-list-alt"></i> @Html.Label("Specific") <label class="MandatoryAsterick">*</label>
+                            <div class="display-flex">
+                                @Html.RadioButtonFor(model => model.SpecificOrGeneral, "1", new { @class = "radio", @name = "SpecificStatus", @id = "AdminSpecific" }) &nbsp;
+                                <label style="margin-top:10px;">Yes</label>
+                                &nbsp;&nbsp;&nbsp;
+                                <div style="display: none;">
+                                    @Html.RadioButtonFor(model => model.SpecificOrGeneral, "2", new { @class = "radio", @name = "SpecificStatus", @id = "AdminGeneral" }) &nbsp;
+                                    <label style="margin-top:10px;">General</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <i class="fa fa-list-alt"></i> @Html.Label("Document Type") <label class="MandatoryAsterick">*</label>
+                            <div class="display-flex">
+                                @Html.RadioButtonFor(model => model.POAType, "1", new { @class = "radio", @name = "DVPStatus", @id = "AdminPOA" }) &nbsp;
+                                <label style="margin-top:10px;">POA</label>
+                                &nbsp;&nbsp;&nbsp;
+                                @Html.RadioButtonFor(model => model.POAType, "2", new { @class = "radio", @name = "DVPStatus", @id = "AdminAL" }) &nbsp;
+                                <label style="margin-top:10px;">AL</label>
+                            </div>
+                        </div>
+                    </div>
+
+
+
+
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <i class="fa fa-list-alt"></i> @Html.Label("Renewal or New POA/AL") <label class="MandatoryAsterick">*</label>
+                            <div class="display-flex">
+                                @Html.RadioButtonFor(model => model.RenewalOrNew, "1", new { @class = "radio", @name = "RenewalStatus", @id = "AdminRenewalOrNewYes" }) &nbsp;
+                                <label style="margin-top:10px;">New</label>
+                                &nbsp;&nbsp;&nbsp;
+                                @Html.RadioButtonFor(model => model.RenewalOrNew, "2", new { @class = "radio", @name = "RenewalStatus", @id = "AdminRenewalOrNewNo" }) &nbsp;
+                                <label style="margin-top:10px;">Renewal</label>
+                            </div>
+                        </div>
+                    </div>
+                
+                  
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <i class="fa fa-list-alt"></i> @Html.Label("Existing POA (if Any)") <label class="MandatoryAsterick">*</label>
+                            <div class="display-flex">
+                                @Html.RadioButtonFor(model => model.ExstingPOAType, "1", new { @class = "radio", @name = "DVPStatus1", @id = "AdminPOA_Yes" }) &nbsp;
+                                <label style="margin-top:10px;">Yes</label>
+                                &nbsp;&nbsp;&nbsp;
+                                @Html.RadioButtonFor(model => model.ExstingPOAType, "2", new { @class = "radio", @name = "DVPStatus1", @id = "AdminPOA_No" }) &nbsp;
+                                <label style="margin-top:10px;">No</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-4" id="AdmindetailsTextbox" style="display: none; margin-top: 15px; margin-bottom: 15px">
+                        <div class="form-group">
+                            <i class="fa fa-briefcase"></i> @Html.Label("Existing POA Details") <label class="MandatoryAsterick">*</label>
+                            @Html.TextBoxFor(m => m.ExstingPOATypeDetails, new { @class = "form-control", placeholder = "Enter Existing POA Details", @id = "AdminExstingPOATypeDetails" })
+                        </div>
+                    </div>
+
+                    <div class="col-sm-12">
+                        <div class="form-group">
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <i class="fa fa-comment"></i> @Html.Label("Subject Matter/Purpose to be inserted in POA/AL") <label class="MandatoryAsterick">*</label>
+                                    @Html.TextAreaFor(m => m.SubjectMatter, new { @class = "form-control", @rows = "3", @style = "resize: none;width: 100%", @placeholder = "Enter subject matter or purpose", @id = "AdminSubjectMatter" })
+                                </div>
+                                <div class="col-sm-12">
+                                    <i class="fa fa-comment"></i> @Html.Label("Reason for Issuance") <label class="MandatoryAsterick">*</label>
+                                    @Html.TextAreaFor(m => m.ReasonForIssuance, new { @class = "form-control", @rows = "3", @style = "resize: none;width: 100%", @placeholder = "Enter reason for issuance", @id = "AdminReasonForIssuance" })
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <hr class="subqt-hr" />
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label>Approvar Name</label> <span class="MandatoryAsterick"> *</span>
+                            @Html.TextBoxFor(m => m.HODName, new { @class = "form-control", @rows = 5, @style = "resize:none;", @readonly = true, @id = "AdminAppHODName" })
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label> HOD Status</label> <span class="MandatoryAsterick"> *</span>
+                            @Html.DropDownListFor(m => m.HODSTATUS, (List<SelectListItem>)ViewBag.HODAPPSTATUS, "Please select Status", new { @class = "form-control", @id = "AdminHODSTATUS" })
+                        </div>
+                    </div>
+
+                    <div class="col-sm-3" style="display:none">
+                        <div class="form-group">
+                            <label> Approved Date</label> <span class="MandatoryAsterick"> *</span>
+                            @Html.TextBoxFor(m => m.HOD_APPROVE_DATE, new { @class = "form-control", @rows = 5, @style = "resize:none;", @readonly = true, @id = "AdminHOD_APPROVE_DATE" })
+                        </div>
+                    </div>
+
+                    <div class="col-sm-12">
+                        <div class="form-group">
+                            <label> HOD Approve/Resent Comment :</label> <span class="MandatoryAsterick"> *</span>
+                            @Html.TextAreaFor(m => m.HOD_COMMENT, new { @class = "form-control", @rows = 5, @style = "resize:none;", @id = "AdminHOD_COMMENT" })
+                        </div>
+                    </div>
+                </div>
+
+
+                <hr class="subqt-hr" />
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label>Legal Approvar Name</label> <span class="MandatoryAsterick"> *</span>
+                            @Html.TextBoxFor(m => m.LEGAL_Name, new { @class = "form-control", @rows = 5, @style = "resize:none;", @readonly = true, @id = "AdminLEGAL_Name" })
+                        </div>
+                    </div>
+
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label> Legal Approvar Status</label> <span class="MandatoryAsterick"> *</span>
+                            @Html.DropDownListFor(m => m.LEGALSTATUS, (List<SelectListItem>)ViewBag.LEGALAPPSTATUS, "Please select Status", new { @class = "form-control", @id = "AdminLEGALSTATUS" })
+                        </div>
+                    </div>
+
+                    <div class="col-sm-3" style="display:none">
+                        <div class="form-group">
+                            <label> Legal Approved Date</label> <span class="MandatoryAsterick"> *</span>
+                            @Html.TextBoxFor(m => m.LEGAL_APPROVE_DATE, new { @class = "form-control", @rows = 5, @style = "resize:none;", @readonly = true, @id = "AdminLEGAL_APPROVE_DATE" })
+                        </div>
+                    </div>
+
+
+                    <div class="col-sm-12">
+                        <div class="form-group">
+                            <label> Legal Approve/Resent Comment :</label> <span class="MandatoryAsterick"> *</span>
+                            @Html.TextAreaFor(m => m.LEGAL_COMMENT, new { @class = "form-control", @rows = 5, @style = "resize:none;", @id = "AdminLEGAL_COMMENT" })
+                        </div>
+                    </div>
+                </div>
+                <hr class="subqt-hr" />
+
+                <div class="card-body-pad">
+                    <div class="row" style="margin:10px 10px;">
+
+                        <div style="display: flex; justify-content: flex-end;">
+                            @*<button id="btnSave" name="save" value="save" class="btn btn-sm btn-info btn-margin" style="display:none"> Save </button>*@
+                            <button id="btnReset" type="button" name="Reset" value="Reset" class="btn btn-sm btn-margin" style="background-color:darkorange;color:white"> Reset </button>
+                            <button id="btnAdminSubmit" name="Adminsubmit" value="Adminsubmit" class="btn btn-sm btn-success btn-margin"> Sent to Legal Hod </button>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+</div>
+
+<script type="text/javascript">
+    $(document).on("keydown", function (event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+        }
+    });
+
+    document.getElementById('btnReset').addEventListener('click', function () {
+        // Reset the form with id 'form'
+        document.getElementById('Adminform').reset();
+    });
+
+    $(document).ready(function () {
+
+        $(".menu_active ").removeClass("current");
+        $("#Admincreate").addClass("current");
+
+        if ($('#AdminPOA_Yes').is(':checked')) {
+            $('#AdmindetailsTextbox').show(); // Show textbox if 'Yes' is selected by default
+        } else {
+            $('#AdmindetailsTextbox').hide(); // Hide textbox if 'Yes' is not selected
+        }
+
+        // Click event for Yes radio button
+        $('#AdminPOA_Yes').click(function () {
+            console.log("POA Yes radio button clicked");
+            $('#AdmindetailsTextbox').show();  // Show textbox if 'Yes' is selected
+        });
+
+        // Click event for No radio button
+        $('#AdminPOA_No').click(function () {
+            console.log("POA No radio button clicked");
+            $('#AdmindetailsTextbox').hide();  // Hide textbox if 'No' is selected
+        });
+
+        var selectedValue = $('#AdminEntity').val();
+        if (selectedValue === "5000") {
+            $('#AdminotherCompanyTextBox').show();
+        } else {
+            $('#AdminotherCompanyTextBox').hide();
+        }
+
+        $('#AdminEntity').change(function () {
+            var selectedValue = $(this).val();
+            if (selectedValue === "5000") {
+                $('#AdminotherCompanyTextBox').show();  // Show the textbox when CompanyID 500 is selected
+            } else {
+                $('#AdminotherCompanyTextBox').hide();  // Hide the textbox otherwise
+            }
+        });
+
+        $("#Adminform").submit(function (e) {
+            showLoader();
+            var initiallyDisabledFields = $(this).find(':input:disabled').toArray();
+            var initiallyDisabledCheckboxes = $(this).find(':checkbox:disabled').toArray();
+
+            // Step 2: Enable all disabled input and checkbox fields before validation
+            $(this).find(':input:disabled').prop('disabled', false);
+            $(this).find(':checkbox:disabled').prop('disabled', false);
+
+            // Get the value of the clicked button
+            var clickedButtonValue = $(document.activeElement).val();
+
+            // Step 3: Validation logic based on the clicked button value
+            switch (clickedButtonValue) {
+
+                case "Adminsubmit":
+
+                    if (!AdminINITIATORValidationSubmit()) {
+                        reDisableInitiallyDisabledFields(initiallyDisabledFields, initiallyDisabledCheckboxes);
+                        hideLoader();
+                        return false;
+                    }
+                    return true;
+
+            }
+            hideLoader();
+
+            return true;
+
+            // Step 4: Function to re-disable the initially disabled fields and checkboxes
+            function reDisableInitiallyDisabledFields(fields, checkboxes) {
+                $(fields).prop('disabled', true);       // Re-disable input fields
+                $(checkboxes).prop('disabled', true);   // Re-disable checkboxes
+            }
+        });
+
+
+        $("#AdminName").autocomplete({
+            minLength: 3, // Minimum characters required before triggering autocomplete
+            source: function (request, response) {
+                $(this).removeClass("ui-autocomplete-loading"); // Ensure the loading class is removed
+
+                // Ensure that `request.term` is not null or undefined before proceeding
+                var searchTerm = request.term;
+                if (searchTerm && typeof searchTerm === 'string') {
+                    searchTerm = searchTerm
+                        .toLowerCase()
+                        .replace(/(^\w{1})|(\s{1}\w{1})/g, match => match.toUpperCase());
+                }
+
+                $.ajax({
+                    url: '@Url.Action("GetReportingManagerDetails", "Home")', // URL for the AJAX request
+                    type: "POST", // HTTP method
+                    dataType: "json", // Response type
+                    data: {
+                        // Send EmployeeName with proper formatting (capitalize first letter of each word)
+                        EmployeeName: searchTerm
+                    },
+                    success: function (data) {
+                        if (data && data.IsSuccess) {
+                            const obj = JSON.parse(data.sData); // Parse the string data into JSON
+                            response($.map(obj, function (item) {
+                                return {
+                                    label: item.EmpName,  // Display employee name
+                                    value: item.DomainId, // Domain ID (used in hidden field)
+                                    email: item.EmailId   // Email ID (used in hidden field)
+                                };
+                            }));
+                        } else {
+                            response([]); // If no success, send an empty array (no suggestions)
+                        }
+                    },
+                    error: function () {
+                        response([]); // Handle errors by returning an empty array
+                    }
+                });
+            },
+            open: function () {
+                $(this).removeClass("ui-corner-all").addClass("ui-corner-top"); // Style adjustment
+            },
+            close: function () {
+                $(this).removeClass("ui-corner-top").addClass("ui-corner-all"); // Style adjustment
+            },
+            select: function (event, ui) {
+                // On selection, display the employee name and domain ID
+                $(this).val(ui.item.label + " (" + ui.item.value + ")");
+
+                // Set hidden field with selected email ID
+                $("#AdminName").val(ui.item.label);
+                $("#AdminBEHALF_REQUESTER_DOMAIN_ID").val(ui.item.value);
+                $("#AdminBEHALF_REQUESTER_EMAILID").val(ui.item.email);
+
+                return false; // Prevent default behavior
+            }
+        });
+
+        $("#AdminHODName").autocomplete({
+            minLength: 3, // Minimum characters required before triggering autocomplete
+            source: function (request, response) {
+                $(this).removeClass("ui-autocomplete-loading"); // Ensure the loading class is removed
+
+                // Ensure that `request.term` is not null or undefined before proceeding
+                var searchTerm = request.term;
+                if (searchTerm && typeof searchTerm === 'string') {
+                    searchTerm = searchTerm
+                        .toLowerCase()
+                        .replace(/(^\w{1})|(\s{1}\w{1})/g, match => match.toUpperCase());
+                }
+
+                $.ajax({
+                    url: '@Url.Action("GetReportingManagerDetails", "Home")', // URL for the AJAX request
+                    type: "POST", // HTTP method
+                    dataType: "json", // Response type
+                    data: {
+                        // Send EmployeeName with proper formatting (capitalize first letter of each word)
+                        EmployeeName: searchTerm
+                    },
+                    success: function (data) {
+                        if (data && data.IsSuccess) {
+                            const obj = JSON.parse(data.sData); // Parse the string data into JSON
+                            response($.map(obj, function (item) {
+                                return {
+                                    label: item.EmpName,  // Display employee name
+                                    value: item.DomainId, // Domain ID (used in hidden field)
+                                    email: item.EmailId   // Email ID (used in hidden field)
+                                };
+                            }));
+                        } else {
+                            response([]); // If no success, send an empty array (no suggestions)
+                        }
+                    },
+                    error: function () {
+                        response([]); // Handle errors by returning an empty array
+                    }
+                });
+            },
+            open: function () {
+                $(this).removeClass("ui-corner-all").addClass("ui-corner-top"); // Style adjustment
+            },
+            close: function () {
+                $(this).removeClass("ui-corner-top").addClass("ui-corner-all"); // Style adjustment
+            },
+            select: function (event, ui) {
+                // On selection, display the employee name and domain ID
+                $(this).val(ui.item.label + " (" + ui.item.value + ")");
+
+                // Set hidden field with selected email ID
+                $("#AdminHODName").val(ui.item.label);
+                $("#AdminAppHODName").val(ui.item.label);
+                $("#AdminHODName").val(ui.item.label);
+                $("#AdminHODDomainId").val(ui.item.value);
+                $("#AdminHODMailId").val(ui.item.email);
+
+                return false; // Prevent default behavior
+            }
+        });
+
+    });
+
+    function AdminINITIATORValidationSubmit() {
+        //debugger;
+        // Validate Name of Authority Holder
+        var Name = $("#AdminName").val();
+        if (!Name) {
+            toastr.warning("Please Select the Name of Authority Holder", "Warning");
+            return false;
+        }
+
+        var BEHALF_REQUESTER_DOMAIN_ID = $("#AdminBEHALF_REQUESTER_DOMAIN_ID").val();
+        if (!BEHALF_REQUESTER_DOMAIN_ID) {
+            toastr.warning("Please Select the Name of Authority Holder", "Warning");
+            return false;
+        }
+
+        var FathersName = $("#AdminFathersName").val();
+        if (!FathersName) {
+            toastr.warning("Please enter the Fathers Name", "Warning");
+            return false;
+        }
+
+        // Validate Address of Authority Holder
+        var Address = $("#AdminAddress").val();
+        if (!Address) {
+            toastr.warning("Please enter the Address of Authority Holder", "Warning");
+            return false;
+        }
+
+
+
+        // Validate Designation
+        var Designation = $("#AdminDesignation").val();
+        if (!Designation) {
+            toastr.warning("Please enter the Designation", "Warning");
+            return false;
+        }
+        var HODName = $("#AdminHODName").val();
+        if (!HODName) {
+            toastr.warning("Please Select the HOD Name of the Authority Holder", "Warning");
+            return false;
+        }
+
+        var HODDomainId = $("#AdminHODDomainId").val();
+        if (!HODDomainId) {
+            toastr.warning("Please Select the HOD Name of the Authority Holder", "Warning");
+            return false;
+        }
+        // Validate Entity
+        var Entity = $("#AdminEntity").val();
+        if (!Entity) {
+            toastr.warning("Please select an Entity", "Warning");
+            return false;
+        }
+        if (Entity === "5000") {
+
+            var AdminOthersCompanyDetails = $("#AdminOthersCompanyDetails").val();
+            if (!AdminOthersCompanyDetails) {
+                toastr.warning("Please select an Others Company Details", "Warning");
+                return false;
+            }
+        }
+
+        // Validate HOD Name
+
+        var TermOfPOA = $("#AdminTermOfPOA").val();
+        if (!TermOfPOA) {
+            toastr.warning("Please enter Term of the POA", "Warning");
+
+            return false;
+        }
+
+        // Check if either #POA_Yes or #POA_No is selected
+        var RenewalOrNew = $("#AdminRenewalOrNewYes").is(":checked") || $("#AdminRenewalOrNewNo").is(":checked");
+
+        if (!RenewalOrNew) {
+            toastr.warning("Please select Renewal or New POA ", "Warning");
+
+            return false;
+        }
+
+        //var SpecificOrGeneral = $("#AdminSAdminpecific").is(":checked");
+        //if (!SpecificOrGeneral) {
+        //    toastr.warning("Please select  Specific  ", "Warning");
+
+        //    return false;
+        //}
+        if (!$("#AdminSpecific").is(":checked")) {
+            toastr.warning("Please select Specific", "Warning");
+            return false;
+        }
+
+        var DocumentType = $("#AdminPOA").is(":checked") || $("#AdminAL").is(":checked");
+        if (!DocumentType) {
+            toastr.warning("Please select  DocumentType  ", "Warning");
+
+            return false;
+        }
+
+        // Check if either #POA_Yes or #POA_No is selected
+        var existingPOA = $("#AdminPOA_Yes").is(":checked") || $("#AdminPOA_No").is(":checked");
+
+        // If neither #POA_Yes nor #POA_No is selected, show a warning
+        if (!existingPOA) {
+            toastr.warning("Please select an option for Existing POA", "Warning");
+            return false; // Prevent form submission
+        }
+
+        if ($("#AdminPOA_Yes").is(":checked")) {
+
+            var ExstingPOATypeDetails = $("#AdminExstingPOATypeDetails").val();
+            if (!ExstingPOATypeDetails) {
+                toastr.warning("Please enter Existing POA Details ", "Warning");
+
+                return false;
+            }
+
+        }
+
+        var SubjectMatter = $("#AdminSubjectMatter").val();
+        if (!SubjectMatter) {
+            toastr.warning("Please enter Subject Matter ", "Warning");
+
+            return false;
+        }
+        var ReasonForIssuance = $("#AdminReasonForIssuance").val();
+        if (!ReasonForIssuance) {
+            toastr.warning("Please enter Reason for Issuance", "Warning");
+
+            return false;
+        }
+
+        var HODSTATUS = $("#AdminHODSTATUS").val();
+        if (!HODSTATUS) {
+            toastr.warning("Please select Status", "Warning");
+
+            return false;
+        }
+
+        var HOD_COMMENT = $("#AdminHOD_COMMENT").val();
+        if (!HOD_COMMENT) {
+            toastr.warning("Please enter Approve/Resent Comment ", "Warning");
+            return false;
+        }
+
+        var LEGALSTATUS = $("#AdminLEGALSTATUS").val();
+        if (!LEGALSTATUS) {
+            toastr.warning("Please select Status", "Warning");
+
+            return false;
+        }
+
+        var LEGAL_COMMENT = $("#AdminLEGAL_COMMENT").val();
+        if (!LEGAL_COMMENT) {
+            toastr.warning("Please enter Approve/Resent Comment ", "Warning");
+
+            return false;
+        }
+
+        return true;
+    }
+</script>

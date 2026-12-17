@@ -1,0 +1,232 @@
+﻿@using System.Web.Optimization;
+@using POAALRequests.Models;
+@{
+    ViewBag.Title = "Create Request";
+    UserInfo _userInfo = (UserInfo)HttpContext.Current.Session["__UserInfo"];
+}
+<style>
+    .btn-status {
+        margin-top: 5px;
+        margin-bottom: 5px;
+        margin-left: 4px;
+        padding: 5px 10px;
+        background: #fff;
+        color: #000;
+        border: 1px solid #04768a;
+        border-radius: 3px;
+    }
+
+    .btn-status-active {
+        margin-top: 5px;
+        margin-bottom: 5px;
+        margin-left: 4px;
+        padding: 5px 10px;
+        background: #04768a !important;
+        color: #fff !important;
+        border: 1px solid #999797;
+        border-radius: 3px;
+    }
+</style>
+
+<div class="mb-5">
+    @if (_userInfo.IsLEGAL)
+     {
+        <div class="row small-spacing">
+            <div class="col-md-12 col-xs-12">
+                <div class="box-content">
+
+                    <div class="heading expandable-title" id="btndashboard">
+                        <h3 class="panel-title" style="text-align:center"> Dashboard</h3>
+                        <button type="button" class="btn btn-sm grid-btn btn-view" data-toggle="tooltip" title="" style="background: none; border: none; color: white"><i class="fa fa-chevron-down"></i></button>
+                    </div>
+
+                    <div class="row mb-6" id="dvdashboard">
+                        <!-- First Chart -->
+                        <div class="col-md-6 justify-content-center align-items-center" style=" display: flex !important; flex-direction: column;">
+                            <div class="box-content text-center">
+                                <h4 class="box-title">Entity Summary</h4>
+                                <canvas id="paychart-container-1" style="max-height: 300px; min-width: 300px; height: 300px; width: 300px; justify-self: center; "></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Second Chart -->
+                        <div class="col-md-6  justify-content-center align-items-center" style=" display: flex !important; flex-direction: column;">
+                            <div class="box-content text-center">
+                                <h4 class="box-title">POA /AL  Summary </h4>
+                                <canvas id="paychart-container-2" style="max-height: 300px; min-width: 300px; height: 300px; width: 300px; justify-self: center; "></canvas>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+     }
+
+    <!-- Existing Tab Structure -->
+    <div class="row small-spacing">
+        <div class="col-md-12 col-xs-12">
+            <div class="box-content">
+                <div id="rootwizard">
+                    <div class="tab-header">
+                        <div class="navbar">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="navbar-inner">
+                                        <ul class="nav nav-pills">
+                                            <li class="active action" id="headPreIGM"><a href="#tabAllTask" data-toggle="tab" aria-expanded="true">Pending Tasks</a></li>
+                                            <li class="action" id="headIGM"><a href="#tabMyTask" data-toggle="tab">Request Closed By Legal Team</a></li>
+                                            <li class="action" style="display:none" id="headIGM"><a href="#tabMyCreaTask" data-toggle="tab">My Created Requests</a></li>
+                                            <li class="action" id="headQuery"><a href="#tabQuery" data-toggle="tab">Query To Requester Requests</a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content">
+                        <div class="tab-pane active" id="tabAllTask">
+                            @Html.Partial("_PartialAllTask", new List<RequestDetails>())
+                        </div>
+
+                        <div class="tab-pane" id="tabMyTask">
+                            @Html.Partial("_PartialMyTask")
+                        </div>
+
+                        <div class="tab-pane" id="tabMyCreaTask">
+                            @Html.Partial("_PartialMyInstance")
+                        </div>
+
+                        <div class="tab-pane" id="tabQuery">
+                            @Html.Partial("_PartialQueryToRequester")
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        $("#btndashboard").click(function () {
+            $("#dvdashboard").toggle();
+            updateIcon("#btndashboard", "#dvdashboard");
+        });
+
+
+    });
+
+
+
+    document.addEventListener('DOMContentLoaded', function () {
+
+        var isLegal = '@_userInfo.IsLEGAL';
+        debugger;
+        if (isLegal) {
+            fetch('@Url.Action("GetChartData", "Admin")') // Replace 'YourController' with the actual controller name
+                .then(response => response.json())
+                .then(data => {
+                    // First Chart
+                    var ctx1 = document.getElementById('paychart-container-1').getContext('2d');
+                    new Chart(ctx1, {
+                        type: 'doughnut',
+                        data: {
+                            labels: data.entitySummary.labels,
+                            datasets: [{
+                                data: data.entitySummary.data,
+                                backgroundColor: data.entitySummary.colors
+                            }]
+                        },
+                        options: {
+                            responsive: false,
+                            maintainAspectRatio: true,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                    labels: { font: { size: 12 } }
+                                },
+                                datalabels: {
+                                    formatter: (value, ctx) => {
+                                        if (value === 0) {
+                                            // Don't display percentages for segments with 0 value
+                                            return '';
+                                        }
+                                        const sum = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                        const percentage = ((value / sum) * 100).toFixed(2) + '%';
+                                        return percentage;
+                                    },
+                                    color: '#fff',
+                                    font: {
+                                        size: 12
+                                    }
+                                }
+                            },
+                            layout: {
+                                padding: 10 // Ensure there's space for collapsed segments
+                            }
+                        },
+                        plugins: [ChartDataLabels] // Include the plugin for percentage display
+                    });
+
+                    // Second Chart
+                    var ctx2 = document.getElementById('paychart-container-2').getContext('2d');
+                    new Chart(ctx2, {
+                        type: 'doughnut',
+                        data: {
+                            labels: data.poaSummary.labels,
+                            datasets: [{
+                                data: data.poaSummary.data,
+                                backgroundColor: data.poaSummary.colors
+                            }]
+                        },
+                        options: {
+                            responsive: false,
+                            maintainAspectRatio: true,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                    labels: { font: { size: 12 } }
+                                },
+                                datalabels: {
+                                    formatter: (value, ctx) => {
+                                        if (value === 0) {
+                                            // Don't display percentages for segments with 0 value
+                                            return '';
+                                        }
+                                        const sum = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                        const percentage = ((value / sum) * 100).toFixed(2) + '%';
+                                        return percentage;
+                                    },
+                                    color: '#fff',
+                                    font: {
+                                        size: 12
+                                    }
+                                }
+                            },
+                            layout: {
+                                padding: 10 // Ensure there's space for collapsed segments
+                            }
+                        },
+                        plugins: [ChartDataLabels] // Include the plugin for percentage display
+                    });
+                })
+                .catch(error => console.error('Error fetching chart data:', error));
+        }
+
+    });
+
+
+
+    function updateIcon(buttonId, contentId) {
+        var iconClass = $(contentId).is(":visible") ? "fa-chevron-up" : "fa-chevron-down";
+        $(buttonId + " i").removeClass("fa-chevron-up fa-chevron-down").addClass("fa " + iconClass);
+    }
+
+</script>

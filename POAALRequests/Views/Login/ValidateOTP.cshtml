@@ -1,0 +1,165 @@
+﻿@{
+    Layout = null;
+}
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTP Verification</title>
+    <style>
+        body {
+            background-image: url('../../Content/images/DCI Login1.jpg');
+            background-size: cover; /* Adjusts the size of the background image to cover the entire body */
+            background-position: center; /* Centers the background image */
+            background-repeat: no-repeat; /* Prevents the background image from repeating */
+        }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: right;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .card {
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            width: 350px;     
+            margin-right:75px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .icon {
+            font-size: 50px;
+            color: #158da8; /* Green */
+            margin-bottom: 15px;
+        }
+
+        h2 {
+            margin: 10px 0;
+            font-size: 22px;
+            color: #333;
+        }
+
+        p {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .otp-inputs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+            .otp-inputs input {
+                width: 45px;
+                height: 45px;
+                text-align: center;
+                font-size: 18px;
+                border: 1px solid #ccc;
+                border-radius: 8px;
+                outline: none;
+                transition: border-color 0.3s;
+            }
+
+                .otp-inputs input:focus {
+                    border-color: #158da8;
+                }
+
+        .btn {
+            background-color: #158da8;
+            color: #fff;
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+            .btn:hover {
+                background-color: #43a047;
+            }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="icon">📩</div>
+        <h2>Verification Code</h2>
+        <p>Please enter the 6-digit code sent to your email.</p>
+        <div class="otp-inputs">
+            <input type="text" maxlength="1">
+            <input type="text" maxlength="1">
+            <input type="text" maxlength="1">
+            <input type="text" maxlength="1">
+            <input type="text" maxlength="1">
+            <input type="text" maxlength="1">
+        </div>
+        <button class="btn" onclick="validateOTP()">Confirm Code</button>
+        @*<div style="margin-top:20px">
+            <a class="btn" style=" background: transparent; color: #158da8; font-weight: 600; font-style: italic;" href="javascript:validateOTP()">Resend Code</a>
+        </div>*@
+    </div>
+    <link href="~/Content/toastr/toastr.css" rel="stylesheet" />
+    <script src="~/Content/assets/scripts/jquery.min.js"></script>
+    <script src="~/Content/assets/plugin/bootstrap/js/bootstrap.min.js"></script>
+    <script src="~/Content/toastr/toastr.js"></script>
+    <script>
+        function validateOTP() {
+            const inputs = document.querySelectorAll('.otp-inputs input');
+            let otp = '';
+            inputs.forEach(input => otp += input.value);
+
+            if (otp.length === 6) {
+               // alert('OTP Entered: ' + otp);
+                $.ajax({
+                    url: '@Url.Action("ValidateOTPAjax", "Login")', // URL for the AJAX request
+                    type: "POST", // HTTP method
+                    dataType: "json", // Response type
+                    data: {
+                        // Send EmployeeName with proper formatting (capitalize first letter of each word)
+                        otp: otp
+                    },
+                    success: function (data) {
+                        debugger;
+                        if (data) {                           
+                            if (data.IsValid) {
+                                window.location.href = '@Url.Action("Index", "Home")';
+                            } else {
+                                toastr.warning("Invalid otp", "Warning");
+                               //window.location.href = '@Url.Action("Index", "Login", new { isDiffUser = true })';
+                            }
+                        } else {
+
+                        }
+                    },
+                    error: function () {
+                        // Handle errors by returning an empty array
+                    }
+                });
+
+            } else {
+                toastr.warning('Please enter all 6 digits.', "Warning");
+            }
+        }
+
+        // Auto move to next input
+        document.querySelectorAll('.otp-inputs input').forEach((input, index, arr) => {
+            input.addEventListener('input', () => {
+                if (input.value && index < arr.length - 1) {
+                    arr[index + 1].focus();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
